@@ -1,0 +1,12 @@
+{
+    "files.associations": {
+        "*.sv": "systemverilog",
+        "*.svh": "systemverilog",
+        "*.v": "verilog",
+        "iosfwd": "cpp",
+        "xstring": "cpp",
+        "chrono": "cpp",
+        "filesystem": "cpp",
+        "iostream": "cpp"
+    }
+}

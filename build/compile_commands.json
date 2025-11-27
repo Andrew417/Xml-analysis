@@ -1,0 +1,14 @@
+[
+{
+  "directory": "D:/programming/Xml-analysis/build",
+  "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/XmlAnalysis.dir/includes_CXX.rsp -g -std=gnu++17 -o CMakeFiles\\XmlAnalysis.dir\\main.cpp.obj -c D:\\programming\\Xml-analysis\\main.cpp",
+  "file": "D:/programming/Xml-analysis/main.cpp",
+  "output": "CMakeFiles/XmlAnalysis.dir/main.cpp.obj"
+},
+{
+  "directory": "D:/programming/Xml-analysis/build",
+  "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/XmlAnalysis.dir/includes_CXX.rsp -g -std=gnu++17 -o CMakeFiles\\XmlAnalysis.dir\\engine\\src\\XMLReader.cpp.obj -c D:\\programming\\Xml-analysis\\engine\\src\\XMLReader.cpp",
+  "file": "D:/programming/Xml-analysis/engine/src/XMLReader.cpp",
+  "output": "CMakeFiles/XmlAnalysis.dir/engine/src/XMLReader.cpp.obj"
+}
+]
