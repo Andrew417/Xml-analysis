@@ -8,6 +8,10 @@ add_executable(XmlAnalysis
     main.cpp
     engine/src/XMLReader.cpp
 )
+add_executable(XmlAnalysis
+    main.cpp
+    engine/src/XMLReader.cpp
+)
 
 # Tell CMake where to find headers
 target_include_directories(XmlAnalysis PRIVATE engine/include)

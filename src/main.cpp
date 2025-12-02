@@ -1,6 +1,6 @@
 #include <iostream>
 #include <filesystem>
-#include "engine/include/XMLReader.h"
+#include <XMLReader.h>
 
 using namespace std;
 using namespace std::filesystem;
@@ -8,6 +8,7 @@ using namespace std::filesystem;
 int main()
 {
     path xmlPath("engine/data/sample_input.xml");
+    int x;
 
     try
     {
