@@ -7,7 +7,7 @@ using namespace std::filesystem;
 
 int main()
 {
-    path xmlPath("engine/data/sample_input.xml");
+    path xmlPath("engine/data/source/sample_input.xml");
     int x;
 
     try
