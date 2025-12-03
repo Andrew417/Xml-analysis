@@ -101,12 +101,18 @@ cmake --build .
 ## 📁 Folder Structure
 
 ```
-/engine    → Core XML processing functions
-/cli       → Command line interface
-/gui       → Qt GUI
-/level2    → Graph, network analysis, post search
-/docs      → Documentation, diagrams, screenshots
-/tests     → Unit tests (Catch2)
+Xml-analysis/
+- 📂 src/
+  - 🔧 core/ → XML processing engine
+    - 📦 level1/ → Basic: read, format, verify, minify, compress, convert
+    - 📦 level2/ → Advanced: graph, network analysis, search
+  - 💻 console/ → CLI application
+  - 🖼️ GUI/ → Qt GUI application
+- 🧪 test/ → Unit tests
+- 📄 resources/ → Sample XML files
+- 🏗️ build/ → Compiled output
+- ⚙️ CMakeLists.txt → Build configuration
+
 ```
 
 ---
