@@ -4,6 +4,55 @@
 
 ![Project Banner](docs/screenshots/banner.png) <!-- optional banner image -->
 
+---
+
+## How to Work on the Project with Qt
+
+1. **Download Qt:**
+
+   * Go to [Qt Downloads](https://www.qt.io/download-qt-installer-oss) and download the installer using your college email.
+
+2. **Install VS Code Extensions:**
+
+   * Install the following Qt-related extensions:
+
+     * Qt Extension Pack
+     * Qt Core
+     * Qt C++
+     * Qt QML
+     * Qt UI
+
+3. **Check Debugger Path:**
+
+   * Make sure the `miDebuggerPath` in `launch.json` points to the correct Qt debugger executable.
+
+4. **Configure and Build the Project:**
+
+   * Press `Ctrl + Shift + P` and follow these steps:
+
+     1. **CMake: Select a Kit**
+
+        * Choose `Qt-6.10.1-mingw_64 Kit` (toolchain file: `C:\Qt\6.10.1\mingw_64\lib\cmake\Qt6\qt.toolchain.cmake`).
+     2. **CMake: Configure**
+     3. **CMake: Build**
+
+5. **Run the Project:**
+
+   * Press `Ctrl + F5` to build and run the default configuration (Engine).
+
+---
+
+### Note: Running GUI or CLI
+
+* To run the GUI or CLI version:
+
+  1. Press `Ctrl + Shift + P`
+  2. Select **Tasks → Run Task**
+  3. Choose the task you want (GUI or CLI)
+
+> This is required because the Engine is configured as the default run target.
+
+---
 ## 🔍 Overview
 
 This project is a **C++ XML Editor** with **GUI and CLI**, designed to parse, manipulate, and analyze XML files representing users in a social network. It provides a **full suite of XML operations**, including minifying, formatting, consistency checking, XML → JSON conversion, and compression/decompression.
