@@ -2,10 +2,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Launch Qt Application",
+            "name": "Launch GUI Application",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}\\build\\Xml-analysis.exe",
+            "program": "${workspaceFolder}\\build\\Xml-analysis-GUI.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}\\build",
@@ -25,7 +25,28 @@
                     "ignoreFailures": true
                 }
             ],
-            "preLaunchTask": "CMake Build"
+            "preLaunchTask": "Build GUI Only"
+        },
+        {
+            "name": "Launch CLI Application",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}\\build\\Xml-analysis-CLI.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}\\build",
+            "environment": [],
+            "externalConsole": true,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:\\Qt\\Tools\\mingw1310_64\\bin\\gdb.exe",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "Build CLI Only"
         }
     ]
 }

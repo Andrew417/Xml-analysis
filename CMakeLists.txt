@@ -12,59 +12,104 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
-set(PROJECT_SOURCES
-        main.cpp
-        mainwindow.cpp
-        mainwindow.h
-        mainwindow.ui
+# Add include directories
+include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/core/level1
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/core/level2
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/console
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/GUI
 )
 
+# Core library sources
+set(CORE_SOURCES
+    src/core/parser.cpp
+    src/core/tokenizer.cpp
+    src/core/parser.h
+    src/core/tokenizer.h
+    
+    src/core/level1/compression.cpp
+    src/core/level1/format.cpp
+    src/core/level1/minify.cpp
+    src/core/level1/verify.cpp
+    src/core/level1/xml_reader.cpp
+    src/core/level1/xml_to_json.cpp
+    src/core/level1/compression.h
+    src/core/level1/format.h
+    src/core/level1/minify.h
+    src/core/level1/verify.h
+    src/core/level1/xml_reader.h
+    src/core/level1/xml_to_json.h
+    
+    src/core/level2/graph.cpp
+    src/core/level2/network_analysis.cpp
+    src/core/level2/post_search.cpp
+    src/core/level2/graph.h
+    src/core/level2/network_analysis.h
+    src/core/level2/post_search.h
+)
+
+# GUI application sources
+set(GUI_SOURCES
+    src/GUI/app.cpp
+    src/GUI/mainwindow.cpp
+    src/GUI/app.h
+    src/GUI/mainwindow.h
+)
+
+# Console application sources
+set(CONSOLE_SOURCES
+    src/console/main.cpp
+    src/console/CLI.cpp
+    src/console/CLI.h
+)
+
+# Create core library
+add_library(XmlCore STATIC ${CORE_SOURCES})
+
+# GUI Application
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_add_executable(Xml-analysis
+    qt_add_executable(Xml-analysis-GUI
         MANUAL_FINALIZATION
-        ${PROJECT_SOURCES}
+        ${GUI_SOURCES}
     )
-# Define target properties for Android with Qt 6 as:
-#    set_property(TARGET Xml-analysis APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
-#                 ${CMAKE_CURRENT_SOURCE_DIR}/android)
-# For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
 else()
-    if(ANDROID)
-        add_library(Xml-analysis SHARED
-            ${PROJECT_SOURCES}
-        )
-# Define properties for Android with Qt 5 after find_package() calls as:
-#    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
-    else()
-        add_executable(Xml-analysis
-            ${PROJECT_SOURCES}
-        )
-    endif()
+    add_executable(Xml-analysis-GUI ${GUI_SOURCES})
 endif()
 
-target_link_libraries(Xml-analysis PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(Xml-analysis-GUI PRIVATE 
+    XmlCore
+    Qt${QT_VERSION_MAJOR}::Widgets
+)
 
-# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-# If you are developing for iOS or macOS you should consider setting an
-# explicit, fixed bundle identifier manually though.
-if(${QT_VERSION} VERSION_LESS 6.1.0)
-  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.Xml-analysis)
-endif()
-set_target_properties(Xml-analysis PROPERTIES
-    ${BUNDLE_ID_OPTION}
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+set_target_properties(Xml-analysis-GUI PROPERTIES
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
 
-include(GNUInstallDirs)
-install(TARGETS Xml-analysis
-    BUNDLE DESTINATION .
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+# Console Application
+add_executable(Xml-analysis-CLI ${CONSOLE_SOURCES})
+target_link_libraries(Xml-analysis-CLI PRIVATE XmlCore)
+
+# Tests (optional - uncomment if you want to build tests)
+# set(TEST_SOURCES
+#     test/test_compression.cpp
+#     test/test_format.cpp
+#     test/test_minify.cpp
+#     test/test_verify.cpp
+# )
+# 
+# add_executable(Xml-analysis-Tests ${TEST_SOURCES})
+# target_link_libraries(Xml-analysis-Tests PRIVATE XmlCore)
+
+# Engine Test Executable (for level1 development)
+add_executable(Xml-analysis-Engine
+    src/core/main_engine.cpp
 )
 
+target_link_libraries(Xml-analysis-Engine PRIVATE XmlCore)
+
 if(QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(Xml-analysis)
+    qt_finalize_executable(Xml-analysis-GUI)
 endif()
