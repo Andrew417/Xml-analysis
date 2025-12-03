@@ -2,50 +2,52 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Launch GUI Application",
+            "name": "Launch Engine",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}\\build\\Xml-analysis-GUI.exe",
+            "program": "${workspaceFolder}/build/Xml-analysis-Engine.exe",
             "args": [],
             "stopAtEntry": false,
-            "cwd": "${workspaceFolder}\\build",
-            "environment": [
-                {
-                    "name": "PATH",
-                    "value": "C:\\Qt\\6.10.1\\mingw_64\\bin;C:\\Qt\\Tools\\mingw1310_64\\bin;${env:PATH}"
-                }
-            ],
+            "cwd": "${workspaceFolder}",
+            "environment": [],
             "externalConsole": false,
             "MIMode": "gdb",
-            "miDebuggerPath": "C:\\Qt\\Tools\\mingw1310_64\\bin\\gdb.exe",
+            "miDebuggerPath": "C:/Qt/Tools/mingw1310_64/bin/gdb.exe",
             "setupCommands": [
                 {
-                    "description": "Enable pretty-printing for gdb",
+                    "description": "Enable pretty-printing",
                     "text": "-enable-pretty-printing",
                     "ignoreFailures": true
                 }
             ],
+            "preLaunchTask": "Build Engine Only"
+        },
+        {
+            "name": "Launch GUI",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Xml-analysis-GUI.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/Qt/Tools/mingw1310_64/bin/gdb.exe",
             "preLaunchTask": "Build GUI Only"
         },
         {
-            "name": "Launch CLI Application",
+            "name": "Launch CLI",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}\\build\\Xml-analysis-CLI.exe",
+            "program": "${workspaceFolder}/build/Xml-analysis-CLI.exe",
             "args": [],
             "stopAtEntry": false,
-            "cwd": "${workspaceFolder}\\build",
+            "cwd": "${workspaceFolder}",
             "environment": [],
             "externalConsole": true,
             "MIMode": "gdb",
-            "miDebuggerPath": "C:\\Qt\\Tools\\mingw1310_64\\bin\\gdb.exe",
-            "setupCommands": [
-                {
-                    "description": "Enable pretty-printing for gdb",
-                    "text": "-enable-pretty-printing",
-                    "ignoreFailures": true
-                }
-            ],
+            "miDebuggerPath": "C:/Qt/Tools/mingw1310_64/bin/gdb.exe",
             "preLaunchTask": "Build CLI Only"
         }
     ]
