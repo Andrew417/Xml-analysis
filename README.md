@@ -6,6 +6,47 @@
 
 ---
 
+
+## How to Work on the Project without Qt by Installing CMake 
+
+1. **Download CMake:**
+
+   * Download the Windows version from this [link](https://github.com/Kitware/CMake/releases/download/v4.2.0/cmake-4.2.0-windows-x86_64.zip).
+
+2. **Extract the Files:**
+
+   * Extract the downloaded ZIP file.
+   * Navigate to the `cmake-4.2.0-windows-x86_64\bin` folder.
+   * Copy the full path of the `bin` folder.
+
+---
+
+## Adding CMake to the Environment Variables
+
+1. **Open Environment Variables:**
+
+   * Press the **Windows key** and search for **Environment Variables**, then press Enter.
+   * Click the **Environment Variables** button.
+
+2. **Edit System Path:**
+
+   * In the **System Variables** section (lower box), find and double-click **Path**.
+   * Click **New** and paste the path you copied from the CMake `bin` folder.
+   * Press **OK** three times to close all windows.
+
+3. **Restart the Computer** to apply the changes.
+
+4. **Troubleshooting:**
+
+   * If CMake is still not recognized in the terminal, contact Andrew for help.
+
+---
+
+**Video Tutorial:** [Watch Here](https://youtu.be/8_X5Iq9niDE?si=agvw_-Sx3Xf4WoM2)
+
+---
+
+
 ## How to Work on the Project with Qt
 
 1. **Download Qt:**
