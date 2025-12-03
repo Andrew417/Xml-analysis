@@ -5,18 +5,29 @@
 
 std::string readXmlFile()
 {
-    const std::string &filePath = "resources/data/input_sample.xml";
-    std::ifstream file(filePath);
+    // File path
+    std::string filePath = "resources/data/input_sample.xml";
 
-    if (!file.is_open())
+    // Try different paths for different IDEs
+    std::string paths[] = {
+        filePath,               // VS Code
+        "../../../" + filePath, // Qt Creator
+        "../../" + filePath     // Other
+    };
+
+    for (const auto &path : paths)
     {
-        std::cerr << "Error: Cannot open file: " << filePath << std::endl;
-        return "";
+        std::ifstream file(path);
+
+        if (file.is_open())
+        {
+            std::stringstream buffer;
+            buffer << file.rdbuf();
+            file.close();
+            return buffer.str();
+        }
     }
 
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    file.close();
-
-    return buffer.str();
+    std::cerr << "Error: Cannot open file: " << filePath << std::endl;
+    return "";
 }
