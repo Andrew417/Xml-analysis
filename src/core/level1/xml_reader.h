@@ -3,6 +3,6 @@
 
 #include <string>
 
-std::string readXmlFile();
+std::string readXmlFile(std::string filePath);
 
 #endif // XML_READER_H
