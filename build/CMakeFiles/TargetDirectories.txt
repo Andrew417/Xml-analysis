@@ -1,3 +1,0 @@
-D:/programming/Xml-analysis/build/CMakeFiles/XmlAnalysis.dir
-D:/programming/Xml-analysis/build/CMakeFiles/edit_cache.dir
-D:/programming/Xml-analysis/build/CMakeFiles/rebuild_cache.dir
