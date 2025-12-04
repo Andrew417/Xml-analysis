@@ -2,15 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 
 project(Xml-analysis VERSION 0.1 LANGUAGES CXX)
 
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
 # Add include directories
 include_directories(
@@ -50,6 +43,13 @@ set(CORE_SOURCES
     src/core/level2/post_search.h
 )
 
+# Console application sources
+set(CONSOLE_SOURCES
+    src/console/main.cpp
+    src/console/CLI.cpp
+    src/console/CLI.h
+)
+
 # GUI application sources
 set(GUI_SOURCES
     src/GUI/app.cpp
@@ -58,58 +58,67 @@ set(GUI_SOURCES
     src/GUI/mainwindow.h
 )
 
-# Console application sources
-set(CONSOLE_SOURCES
-    src/console/main.cpp
-    src/console/CLI.cpp
-    src/console/CLI.h
-)
-
-# Create core library
+# ============================================
+# CORE LIBRARY (No Qt needed)
+# ============================================
 add_library(XmlCore STATIC ${CORE_SOURCES})
 
-# GUI Application
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_add_executable(Xml-analysis-GUI
-        MANUAL_FINALIZATION
-        ${GUI_SOURCES}
-    )
-else()
-    add_executable(Xml-analysis-GUI ${GUI_SOURCES})
-endif()
-
-target_link_libraries(Xml-analysis-GUI PRIVATE 
-    XmlCore
-    Qt${QT_VERSION_MAJOR}::Widgets
-)
-
-set_target_properties(Xml-analysis-GUI PROPERTIES
-    MACOSX_BUNDLE TRUE
-    WIN32_EXECUTABLE TRUE
-)
-
-# Console Application
+# ============================================
+# CONSOLE APPLICATION (No Qt needed)
+# ============================================
 add_executable(Xml-analysis-CLI ${CONSOLE_SOURCES})
 target_link_libraries(Xml-analysis-CLI PRIVATE XmlCore)
 
-# Tests (optional - uncomment if you want to build tests)
-# set(TEST_SOURCES
-#     test/test_compression.cpp
-#     test/test_format.cpp
-#     test/test_minify.cpp
-#     test/test_verify.cpp
-# )
-# 
-# add_executable(Xml-analysis-Tests ${TEST_SOURCES})
-# target_link_libraries(Xml-analysis-Tests PRIVATE XmlCore)
-
-# Engine Test Executable (for level1 development)
+# ============================================
+# ENGINE TEST (No Qt needed)
+# ============================================
 add_executable(Xml-analysis-Engine
     src/core/main_engine.cpp
 )
-
 target_link_libraries(Xml-analysis-Engine PRIVATE XmlCore)
 
-if(QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(Xml-analysis-GUI)
+# ============================================
+# GUI APPLICATION (Qt required - OPTIONAL)
+# ============================================
+option(BUILD_GUI "Build the Qt GUI application" ON)
+
+if(BUILD_GUI)
+    find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets)
+    
+    if(QT_FOUND)
+        find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+        
+        set(CMAKE_AUTOUIC ON)
+        set(CMAKE_AUTOMOC ON)
+        set(CMAKE_AUTORCC ON)
+        
+        if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
+            qt_add_executable(Xml-analysis-GUI
+                MANUAL_FINALIZATION
+                ${GUI_SOURCES}
+            )
+        else()
+            add_executable(Xml-analysis-GUI ${GUI_SOURCES})
+        endif()
+        
+        target_link_libraries(Xml-analysis-GUI PRIVATE 
+            XmlCore
+            Qt${QT_VERSION_MAJOR}::Widgets
+        )
+        
+        set_target_properties(Xml-analysis-GUI PROPERTIES
+            MACOSX_BUNDLE TRUE
+            WIN32_EXECUTABLE TRUE
+        )
+        
+        if(QT_VERSION_MAJOR EQUAL 6)
+            qt_finalize_executable(Xml-analysis-GUI)
+        endif()
+        
+        message(STATUS "Qt found - GUI will be built")
+    else()
+        message(STATUS "Qt not found - GUI will NOT be built")
+    endif()
+else()
+    message(STATUS "BUILD_GUI is OFF - GUI will NOT be built")
 endif()
