@@ -2,6 +2,7 @@
 #include "level1/xml_reader.h"
 #include "level1/compression.h"
 #include "../test/test_compression.h"
+#include <filesystem>
 using namespace std;
 
 int main()
@@ -13,7 +14,11 @@ int main()
     string minifiedFile = readXmlFile("resources/data/minified.xml");
     // cout << minifiedFile << endl;
 
+    cout << "Before Compression: size = " << inputFile.length() << endl;
+
+    unsigned char c = 128;
+
     // testing compression
-    CompressionTest test1(minifiedFile);
+    CompressionTest test1(minifiedFile, c);
     return 0;
 }

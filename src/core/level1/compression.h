@@ -1,13 +1,18 @@
 #ifndef COMPRESSION_H
 #define COMPRESSION_H
+
 #include <iostream>
+#include <map>
+#include <unordered_map>
 using namespace std;
 
 class Compression
 {
 private:
 public:
-    static pair<string, int> countingPair(const string &Minified);
+    static unordered_map<string, int> countingPair(const string &Minified);
+    static pair<string, int> mostCommonPair(const unordered_map<string, int> &pairCount);
+    static string replacePair(const string &minified, const string &pair, char replacement);
 };
 
 #endif
