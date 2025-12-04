@@ -85,15 +85,9 @@ public:
 
     void tokenize();
 
-    void insertToken(TokenType type)
-    {
-        medhat.emplace_back(type, buffer);
-    }
+    void insertToken(TokenType type);
 
-    void print(){
-        for(TokenClass t : medhat)
-            t.print();
-    }
+    void print();
 };
 
 // === Global Variables ===
