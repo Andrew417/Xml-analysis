@@ -1,4 +1,3 @@
-#include <bits/stdc++.h>
 #include "tokenizer.h"
 using namespace std;
 
