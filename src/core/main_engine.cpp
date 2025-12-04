@@ -16,6 +16,7 @@ int main()
 
     cout << "Before Compression: size = " << inputFile.length() << endl;
 
+    // character to replace the most frequent pair , should be non used in the file
     unsigned char c = 128;
 
     // testing compression

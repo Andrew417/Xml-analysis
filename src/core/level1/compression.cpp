@@ -23,7 +23,7 @@ unordered_map<string, int> Compression::countingPair(const string &minified)
     return pairCount;
 }
 
-pair<string, int> Compression::mostCommonPair(const unordered_map<string, int> &pairCount)
+string Compression::mostCommonPair(const unordered_map<string, int> &pairCount)
 {
     string highestPair = "";
     int highestCount = 0;
@@ -36,7 +36,7 @@ pair<string, int> Compression::mostCommonPair(const unordered_map<string, int> &
             highestPair = pair.first;
         }
     }
-    return {highestPair, highestCount};
+    return highestPair; // if using pairs return {highestPair, highestCount};
 }
 
 string Compression::replacePair(const string &minified, const string &pair, char replacement)

@@ -28,16 +28,17 @@ void CompressionTest::testCountingPair(const string &stringFile)
 void CompressionTest::testFreqPair()
 {
     cout << "2) Testing mostCommonPair..." << endl;
-    pair<string, int> mostFreq = Compression::mostCommonPair(pairsCounted);
-    cout << "Most Frequent Pair: " << mostFreq.first
-         << ", Count: " << mostFreq.second << endl;
+    string mostFreqPair = Compression::mostCommonPair(pairsCounted);
+    cout << "Most Frequent Pair: " << mostFreqPair << endl;
 }
 
 void CompressionTest::testReplacePair(const string &minfiedFile, char replacingChar)
 {
     cout << "3) Testing replacePair..." << endl;
-    pair<string, int> mostFreq = Compression::mostCommonPair(pairsCounted);
-    cout << "before replacement: " << minfiedFile << endl;
-    string replacedString = Compression::replacePair(minfiedFile, mostFreq.first, replacingChar);
-    cout << "String after replacement: " << replacedString << endl;
+    string mostFreq = Compression::mostCommonPair(pairsCounted);
+    cout << "before replacement: \n"
+         << minfiedFile << endl;
+    string replacedString = Compression::replacePair(minfiedFile, mostFreq, replacingChar);
+    cout << "String after replacement: \n"
+         << replacedString << endl;
 }
