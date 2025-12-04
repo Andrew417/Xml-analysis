@@ -48,6 +48,9 @@ set(CORE_SOURCES
     src/core/level2/graph.h
     src/core/level2/network_analysis.h
     src/core/level2/post_search.h
+
+    test/test_compression.h
+    test/test_compression.cpp
 )
 
 # GUI application sources
