@@ -2,13 +2,14 @@
 #define MINIFYING_H
 
 #include <string>
+using namespace std;
 
 // Function that takes the whole XML content as a string
 // and returns the minified version of it
-std::string minifyXML(const std::string& input);
+string minifyXML(const string &input);
 
 // Function that reads an XML file, applies minification,
 // and saves the result into another file
-bool minifyXMLFile(const std::string& inputFile, const std::string& outputFile);
+string minifyXMLFile(const string &inputFile, const string &outputFile);
 
 #endif

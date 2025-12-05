@@ -1,15 +1,41 @@
 #include "CLI.h"
 #include <iostream>
+#include <string>
+
+using namespace std;
 
 int main(int argc, char *argv[])
 {
-    // CLI code - no Qt GUI here
-    std::cout << "XML Analysis CLI" << std::endl;
+    if (argc < 2)
+    {
+        cout << "No command provided.\n";
+        return 1;
+    }
 
-    // Your CLI logic here
-    // Example:
-    // CLI cli;
-    // return cli.run(argc, argv);
+    string command = argv[1];
 
-    return 0;
+    // Optional arguments
+    string inputFile;
+    string outputFile;
+    bool fixErrors = false; // for verify
+
+    // Parse flags: very minimal generic parser
+    for (int i = 2; i < argc; ++i)
+    {
+        string arg = argv[i];
+        if (arg == "-i" && i + 1 < argc)
+            inputFile = argv[++i];
+        else if (arg == "-o" && i + 1 < argc)
+            outputFile = argv[++i];
+        else if (arg == "-f")
+            fixErrors = true;
+    }
+
+    if (command == "mini")
+        return runMinify(inputFile, outputFile) ? 0 : 1;
+    else
+    {
+        cout << "Unknown command: " << command << endl;
+        return 1;
+    }
 }
