@@ -77,7 +77,7 @@ class Tokenizer
 private:
     string inputFile;
     string buffer = "";
-    vector<TokenClass> medhat;
+    vector<TokenClass> outputTokens;
     int lineNumber = 1;
 
 public:

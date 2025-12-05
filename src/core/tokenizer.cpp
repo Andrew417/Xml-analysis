@@ -8,12 +8,12 @@ using namespace std;
  */
 void Tokenizer::insertToken(TokenType type)
 {
-    medhat.emplace_back(type, buffer, lineNumber);
+    outputTokens.emplace_back(type, buffer, lineNumber);
 }
 
 void Tokenizer::print()
 {
-    for (TokenClass t : medhat)
+    for (TokenClass t : outputTokens)
         t.print();
 }
 void Tokenizer::tokenize()
