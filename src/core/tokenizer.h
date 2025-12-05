@@ -41,12 +41,14 @@ class TokenClass
 private:
     TokenType type;
     string value = "";
+    int lineNumber;
 
 public:
-    TokenClass(TokenType type, string value)
+    TokenClass(TokenType type, string value, int lineNumber)
     {
         this->type = type;
         this->value = value;
+        this->lineNumber = lineNumber;
     }
     void setTokenType(TokenType type)
     {
@@ -76,6 +78,7 @@ private:
     string inputFile;
     string buffer = "";
     vector<TokenClass> medhat;
+    int lineNumber = 1;
 
 public:
     Tokenizer(string inputFile)

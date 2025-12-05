@@ -8,7 +8,7 @@ using namespace std;
  */
 void Tokenizer::insertToken(TokenType type)
 {
-    medhat.emplace_back(type, buffer);
+    medhat.emplace_back(type, buffer, lineNumber);
 }
 
 void Tokenizer::print()
@@ -19,6 +19,7 @@ void Tokenizer::print()
 void Tokenizer::tokenize()
 {
     string inputFile;
+    int lineNumber;
     State currentState = Default;
 
     for (int i = 0; i < inputFile.length(); i++)
@@ -92,7 +93,7 @@ void Tokenizer::tokenize()
             break;
         default:
             if (currentChar == '\n')
-                continue;
+                lineNumber++;
             else if (currentChar == '<')
             {
                 insertToken(Text);
