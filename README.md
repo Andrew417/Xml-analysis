@@ -4,6 +4,96 @@
 
 ![Project Banner](docs/screenshots/banner.png) <!-- optional banner image -->
 
+---
+
+
+## How to Work on the Project without Qt by Installing CMake 
+
+1. **Download CMake:**
+
+   * Download the Windows version from this [link](https://github.com/Kitware/CMake/releases/download/v4.2.0/cmake-4.2.0-windows-x86_64.zip).
+
+2. **Extract the Files:**
+
+   * Extract the downloaded ZIP file.
+   * Navigate to the `cmake-4.2.0-windows-x86_64\bin` folder.
+   * Copy the full path of the `bin` folder.
+
+---
+
+#### Adding CMake to the Environment Variables
+
+1. **Open Environment Variables:**
+
+   * Press the **Windows key** and search for **Environment Variables**, then press Enter.
+   * Click the **Environment Variables** button.
+
+2. **Edit System Path:**
+
+   * In the **System Variables** section (lower box), find and double-click **Path**.
+   * Click **New** and paste the path you copied from the CMake `bin` folder.
+   * Press **OK** three times to close all windows.
+
+3. **Restart the Computer** to apply the changes.
+
+4. **Troubleshooting:**
+
+   * If CMake is still not recognized in the terminal, contact Andrew for help.
+
+---
+
+**Video Tutorial:** [Watch Here](https://youtu.be/8_X5Iq9niDE?si=agvw_-Sx3Xf4WoM2)
+
+---
+
+
+## How to Work on the Project with Qt
+
+1. **Download Qt:**
+
+   * Go to [Qt Downloads](https://www.qt.io/download-qt-installer-oss) and download the installer using your college email.
+
+2. **Install VS Code Extensions:**
+
+   * Install the following Qt-related extensions:
+
+     * Qt Extension Pack
+     * Qt Core
+     * Qt C++
+     * Qt QML
+     * Qt UI
+
+3. **Check Debugger Path:**
+
+   * Make sure the `miDebuggerPath` in `launch.json` points to the correct Qt debugger executable.
+
+4. **Configure and Build the Project:**
+
+   * Press `Ctrl + Shift + P` and follow these steps:
+
+     1. **CMake: Select a Kit**
+
+        * Choose `Qt-6.10.1-mingw_64 Kit` (toolchain file: `C:\Qt\6.10.1\mingw_64\lib\cmake\Qt6\qt.toolchain.cmake`).
+     2. **CMake: Configure**
+     3. **CMake: Build**
+
+5. **Run the Project:**
+
+   * Press `Ctrl + F5` to build and run the default configuration (Engine).
+
+---
+
+### Note: Running GUI or CLI
+
+* To run the GUI or CLI version:
+
+  1. Press `Ctrl + Shift + P`
+  2. Select **Tasks → Run Task**
+  3. Choose the task you want (GUI or CLI)
+
+> This is required because the Engine is configured as the default run target.
+
+---
 ## 🔍 Overview
 
 This project is a **C++ XML Editor** with **GUI and CLI**, designed to parse, manipulate, and analyze XML files representing users in a social network. It provides a **full suite of XML operations**, including minifying, formatting, consistency checking, XML → JSON conversion, and compression/decompression.
