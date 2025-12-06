@@ -3,18 +3,18 @@ using namespace std;
 
 // === Enums ===
 enum State
-{ // States of tokenizer (FSM Style)
-    TEXT,               // Outside of any tag
-    TAG_OPEN,           // Encounter a tag (opening or closing)
-    TAG_NAME,           // Encounter tag name
-    ATTRIBUTE_NAME,     // Encounter attribute name
-    ATTRIBUTE_VALUE,    // Encounter attribute value
-    TAG_CLOSE,          // End of a tag (goimg outside a tag)
-    Default             // At the start
+{                    // States of tokenizer (FSM Style)
+    TEXT,            // Outside of any tag
+    TAG_OPEN,        // Encounter a tag (opening or closing)
+    TAG_NAME,        // Encounter tag name
+    ATTRIBUTE_NAME,  // Encounter attribute name
+    ATTRIBUTE_VALUE, // Encounter attribute value
+    TAG_CLOSE,       // End of a tag (goimg outside a tag)
+    Default          // At the start
 };
 
 enum TokenType
-{ // Type of used tokens
+{                   // Type of used tokens
     TagOpen,        // <
     TagClose,       // </
     TagEnd,         // >
@@ -30,9 +30,9 @@ enum TokenType
 class Token
 {
 private:
-    TokenType type;     // Token type
-    string value = "";  // Token Value
-    int lineNumber;     // Line number of tag or text
+    TokenType type;    // Token type
+    string value = ""; // Token Value
+    int lineNumber;    // Line number of tag or text
 
 public:
     // Token Constructor
@@ -57,32 +57,52 @@ public:
     {
         this->value = value;
     }
-    // Return token type
-    TokenType getTokenType()
+    // Return token type name
+    string getTokenType()
     {
-        return type;
+        switch (type)
+        {
+        case TagOpen:
+            return "TagOpen";
+        case TagClose:
+            return "TagClose";
+        case TagEnd:
+            return "TagEnd";
+        case TagName:
+            return "TagName";
+        case AttributeName:
+            return "AttributeName";
+        case AttributeValue:
+            return "AttributeValue";
+        case Text:
+            return "Text";
+        case Eof:
+            return "Eof";
+        default:
+            return "Unknown";
+        }
     }
     // Return token value
     string getValue()
     {
         return value;
     }
-    // Print token type & value 
-    //Ex: TagName user 
-    void print(){
-        cout << type << " " << value << endl;
+    // Print token type & value
+    // Ex: TagName user
+    void print()
+    {
+        cout << this->getTokenType() << " " << value << endl;
     }
-
 };
 
 // This class converts an XML file into tokens
 class Tokenizer
 {
 private:
-    string inputFile;               // XML File to read
-    string buffer = "";             // Current string buffer
-    vector<Token> outputTokens;     // Vector for storing tokens
-    int lineNumber = 1;             // Line number counter
+    string inputFile;           // XML File to read
+    string buffer = "";         // Current string buffer
+    vector<Token> outputTokens; // Vector for storing tokens
+    int lineNumber = 1;         // Line number counter
 
     // Add current token to the output vector
     void insertToken(TokenType type);
@@ -101,7 +121,4 @@ public:
     // Tokenize current input File
     // Returns a vector of tokens
     vector<Token> tokenize();
-
-
 };
-
