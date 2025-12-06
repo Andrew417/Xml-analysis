@@ -16,7 +16,7 @@ void Tokenizer::print()
     for (Token t : outputTokens)
         t.print();
 }
-vector<Token> Tokenizer::tokenize()
+void Tokenizer::tokenize()
 {
     int lineNumber;
     State currentState = Default;
@@ -109,5 +109,9 @@ vector<Token> Tokenizer::tokenize()
     }
     buffer.clear();
     insertToken(Eof); // Insert end of file token
+}
+vector<Token> Tokenizer::getOutputVector()
+{
+    tokenize();
     return outputTokens;
 }

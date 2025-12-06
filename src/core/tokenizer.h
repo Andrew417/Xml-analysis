@@ -106,8 +106,6 @@ private:
 
     // Add current token to the output vector
     void insertToken(TokenType type);
-    // Print the output vector
-    void print();
 
 public:
     // Tokenizer constructor
@@ -120,5 +118,11 @@ public:
 
     // Tokenize current input File
     // Returns a vector of tokens
-    vector<Token> tokenize();
+    void tokenize();
+
+    // Output Tokens stored in a vector of class Token
+    vector<Token> getOutputVector();
+
+    // Print the output vector
+    void print();
 };
