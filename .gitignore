@@ -65,6 +65,8 @@ CMakeLists.txt.user*
 *.Debug
 *.Release
 
+launch.json
+
 # Python byte code
 *.pyc
 
