@@ -21,7 +21,7 @@
 
 ---
 
-## Adding CMake to the Environment Variables
+#### Adding CMake to the Environment Variables
 
 1. **Open Environment Variables:**
 
