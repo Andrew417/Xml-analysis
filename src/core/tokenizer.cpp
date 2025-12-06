@@ -21,6 +21,8 @@ void Tokenizer::tokenize()
     int lineNumber;
     State currentState = Default;
 
+    insertToken(Sof); // Insert end of file token
+
     for (int i = 0; i < inputFile.length(); i++)
     {
         char currentChar = inputFile[i];

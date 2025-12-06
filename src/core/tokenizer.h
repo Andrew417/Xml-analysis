@@ -15,6 +15,7 @@ enum State
 
 enum TokenType
 {                   // Type of used tokens
+    Sof,            // Start of File
     TagOpen,        // <
     TagClose,       // </
     TagEnd,         // >
@@ -62,6 +63,8 @@ public:
     {
         switch (type)
         {
+        case Sof:
+            return "Start of File";
         case TagOpen:
             return "TagOpen";
         case TagClose:
@@ -77,7 +80,7 @@ public:
         case Text:
             return "Text";
         case Eof:
-            return "Eof";
+            return "End of File";
         default:
             return "Unknown";
         }
