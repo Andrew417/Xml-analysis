@@ -16,7 +16,7 @@ void Tokenizer::print()
     for (TokenClass t : outputTokens)
         t.print();
 }
-void Tokenizer::tokenize()
+vector<TokenClass> Tokenizer::tokenize()
 {
     string inputFile;
     int lineNumber;
@@ -109,4 +109,5 @@ void Tokenizer::tokenize()
     }
     buffer.clear();
     insertToken(Eof);
+    return outputTokens;
 }

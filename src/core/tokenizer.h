@@ -86,7 +86,7 @@ public:
         this->inputFile = inputFile;
     }
 
-    void tokenize();
+    vector<TokenClass> tokenize();
 
     void insertToken(TokenType type);
 
