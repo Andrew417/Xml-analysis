@@ -2,11 +2,11 @@
 using namespace std;
 
 // === Structs ===
-struct Token
+/*struct Token
 {
     TokenType type;
     string value;
-};
+};*/
 //===========================
 
 // === Enums ===
