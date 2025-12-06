@@ -110,6 +110,8 @@ private:
     // Add current token to the output vector
     void insertToken(TokenType type);
 
+    bool isAllWhitespace();
+
 public:
     // Tokenizer constructor
     Tokenizer(string inputFile)

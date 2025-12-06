@@ -6,7 +6,13 @@ using namespace std;
  *   Text written
  * </Tag>
  */
-
+bool Tokenizer::isAllWhitespace() {
+    for (char c : buffer) {
+        if (!isspace(static_cast<unsigned char>(c)))
+            return false;
+    }
+    return true;
+}
 void Tokenizer::insertToken(TokenType type)
 {
     outputTokens.emplace_back(type, buffer, lineNumber);
@@ -98,7 +104,9 @@ void Tokenizer::tokenize()
             }
             else if (currentChar == '<')
             {
-                insertToken(Text); // Insert a token of the Text type
+                if (!isAllWhitespace())
+                    insertToken(Text); // Insert a token of the Text type
+                
                 buffer.clear();
                 currentState = (inputFile[i + 1] == '/') ? TAG_CLOSE : TAG_OPEN;
             }
