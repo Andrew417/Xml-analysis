@@ -37,7 +37,7 @@ private:
 
 public:
     // Token Constructor
-    Token(TokenType type, string &value, int lineNumber)
+    Token(TokenType type, string value, int lineNumber)
     {
         this->type = type;
         this->value = value;

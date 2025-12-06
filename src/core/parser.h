@@ -41,14 +41,14 @@ public:
 class Parser
 {
 private:
-    vector<TokenClass> tokens;  // storing tokens from tokenizer
+    vector<Token> tokens;  // storing tokens from tokenizer
     int currentPosition = 0;
     NodeClass * root = nullptr;
 
 public:
-    Parser(vector<TokenClass> tokens);
+    Parser(vector<Token> tokens);
     NodeClass * parse();  // parsing fn return root
-    TokenClass getCurrentToken();
+    Token getCurrentToken();
     void advance();  
     void expect(TokenType type);  // check if current token matches expected type(error if not)
     NodeClass * parseElement();  // parsing single xml element

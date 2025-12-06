@@ -87,7 +87,7 @@ void NodeClass::print(int indent)
 
 
 // parser implementations
-Parser::Parser(vector<TokenClass> tokens)
+Parser::Parser(vector<Token> tokens)
 {
     this -> tokens = tokens;
     currentPosition = 0;
@@ -107,14 +107,14 @@ void Parser::deleteTree(NodeClass * node)
     delete node;
 }
 
-TokenClass Parser::getCurrentToken()
+Token Parser::getCurrentToken()
 {
     if(currentPosition < tokens.size())
     {
         return tokens[currentPosition];  // return token at crnt pos
     }
 
-    return TokenClass(Eof, "");
+    return Token(EndOfFile, "", 0);
 }
 
 void Parser::advance()
@@ -124,9 +124,9 @@ void Parser::advance()
 
 void Parser::expect(TokenType type)
 {
-    if(getCurrentToken().getTokenType() != type)
+    if(getCurrentToken().getType() != type)
     {
-        cout << "parse error (Expected) " << type << ", but got " << getCurrentToken().getTokenType() << endl;
+        cout << "parse error (Expected) " << type << ", but got " << getCurrentToken().getType() << endl;
     }
 }
 
@@ -137,7 +137,7 @@ NodeClass * Parser::parseElement()
     advance();
 
     //for parsing attributes(if exist)
-    while(getCurrentToken().getTokenType() == AttributeName)
+    while(getCurrentToken().getType() == AttributeName)
     {
         string name = getCurrentToken().getValue();
         advance();
@@ -149,19 +149,19 @@ NodeClass * Parser::parseElement()
 
 
     //for parsing the content(children or text)
-    while(!(getCurrentToken().getTokenType() == TagClose && getCurrentToken().getValue() == node -> getTag()))
+    while(!(getCurrentToken().getType() == TagClose && getCurrentToken().getValue() == node -> getTag()))
     {
-        if(getCurrentToken().getTokenType() == TagName)
+        if(getCurrentToken().getType() == TagName)
         {
             NodeClass * child = parseElement();
             node -> addChild(child);
-        } else if(getCurrentToken().getTokenType() == Text)
+        } else if(getCurrentToken().getType() == Text)
         {
             node -> appendText(getCurrentToken().getValue());
             advance();
         } else
         {
-            cout << "parse error (Unexpected token) " << getCurrentToken().getTokenType() << endl;
+            cout << "parse error (Unexpected token) " << getCurrentToken().getType() << endl;
             advance();
         }
     }
@@ -185,6 +185,6 @@ NodeClass * Parser::parse()
     }
 
     root = parseElement();
-    expect(Eof);
+    expect(EndOfFile);
     return root; 
 }
