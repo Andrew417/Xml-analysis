@@ -6,22 +6,67 @@ using namespace std;
  *   Text written
  * </Tag>
  */
-bool Tokenizer::isAllWhitespace() {
-    for (char c : buffer) {
+
+// === Token Class Methods ===
+
+// Change token type
+void Token::setTokenType(TokenType type)
+{
+    this->type = type;
+}
+// Change token value
+void Token::setValue(string value)
+{
+    this->value = value;
+}
+// Return token type
+TokenType Token::getType()
+{
+    return type;
+}
+// Return token value
+string Token::getValue()
+{
+    return value;
+}
+// Return token type as a string
+string Token::getTypeName()
+{
+    return getTokenTypeName(type);
+}
+// Print token name & value
+// Ex: TagName user
+void Token::print()
+{
+    cout << this->getTypeName() << " " << value << endl;
+}
+//===============================================================
+
+// === Tokenizer Class Methods ===
+
+// Check if a Text field is empty
+bool Tokenizer::isAllWhitespace()
+{
+    for (char c : buffer)
+    {
         if (!isspace(static_cast<unsigned char>(c)))
             return false;
     }
     return true;
 }
+// Add current token to the output vector
 void Tokenizer::insertToken(TokenType type)
 {
     outputTokens.emplace_back(type, buffer, lineNumber);
 }
+// Print the output vector
 void Tokenizer::print()
 {
     for (Token t : outputTokens)
         t.print();
 }
+// Tokenize current input File
+// Returns a vector of tokens
 void Tokenizer::tokenize()
 {
     int lineNumber;
@@ -106,7 +151,7 @@ void Tokenizer::tokenize()
             {
                 if (!isAllWhitespace())
                     insertToken(Text); // Insert a token of the Text type
-                
+
                 buffer.clear();
                 currentState = (inputFile[i + 1] == '/') ? TAG_CLOSE : TAG_OPEN;
             }
@@ -120,8 +165,10 @@ void Tokenizer::tokenize()
     buffer.clear();
     insertToken(Eof); // Insert end of file token
 }
+// Output Tokens stored in a vector of class Token
 vector<Token> Tokenizer::getOutputVector()
 {
     tokenize();
     return outputTokens;
 }
+//===============================================================

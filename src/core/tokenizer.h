@@ -48,32 +48,14 @@ public:
 
     // === Methods ===
 
-    // Change token type
-    void setTokenType(TokenType type)
-    {
-        this->type = type;
-    }
-    // Change token value
-    void setValue(string value)
-    {
-        this->value = value;
-    }
-    // Return token type name
-    string getTokenType()
-    {
-        return getTokenTypeName(type);
-    }
-    // Return token value
-    string getValue()
-    {
-        return value;
-    }
-    // Print token type & value
-    // Ex: TagName user
-    void print()
-    {
-        cout << this->getTokenType() << " " << value << endl;
-    }
+    void setTokenType(TokenType type);
+    void setValue(string value);
+
+    TokenType getType();
+    string getTypeName();
+    string getValue();
+
+    void print();
 };
 
 // This class converts an XML file into tokens
@@ -85,9 +67,7 @@ private:
     vector<Token> outputTokens; // Vector for storing tokens
     int lineNumber = 1;         // Line number counter
 
-    // Add current token to the output vector
     void insertToken(TokenType type);
-
     bool isAllWhitespace();
 
 public:
@@ -99,14 +79,10 @@ public:
 
     // Insert deconstructor & copy constructor
 
-    // Tokenize current input File
-    // Returns a vector of tokens
     void tokenize();
 
-    // Output Tokens stored in a vector of class Token
     vector<Token> getOutputVector();
 
-    // Print the output vector
     void print();
 };
 
