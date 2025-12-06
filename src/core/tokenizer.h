@@ -10,12 +10,12 @@ enum State
     ATTRIBUTE_NAME,  // Encounter attribute name
     ATTRIBUTE_VALUE, // Encounter attribute value
     TAG_CLOSE,       // End of a tag (goimg outside a tag)
-    Default          // At the start
+    State_Default          // At the start
 };
 
 enum TokenType
 {                   // Type of used tokens
-    Sof,            // Start of File
+    StartOfFile,            // Start of File
     TagOpen,        // <
     TagClose,       // </
     TagEnd,         // >
@@ -23,7 +23,7 @@ enum TokenType
     AttributeName,  // id, currency
     AttributeValue, // "1", "USD"
     Text,           // raw text
-    Eof             // end of input
+    EndOfFile             // end of input
 };
 //===========================
 
@@ -37,7 +37,7 @@ private:
 
 public:
     // Token Constructor
-    Token(TokenType type, string value, int lineNumber)
+    Token(TokenType type, string &value, int lineNumber)
     {
         this->type = type;
         this->value = value;
@@ -51,9 +51,9 @@ public:
     void setTokenType(TokenType type);
     void setValue(string value);
 
-    TokenType getType();
-    string getTypeName();
-    string getValue();
+    TokenType getType() const;
+    string getTypeName() const;
+    string getValue() const;
 
     void print();
 };
@@ -70,6 +70,7 @@ private:
     void insertToken(TokenType type);
     bool isAllWhitespace();
 
+    void tokenize();
 public:
     // Tokenizer constructor
     Tokenizer(string inputFile)
@@ -79,7 +80,6 @@ public:
 
     // Insert deconstructor & copy constructor
 
-    void tokenize();
 
     vector<Token> getOutputVector();
 

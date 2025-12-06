@@ -14,7 +14,7 @@ string getTokenTypeName(TokenType type)
 {
     switch (type)
     {
-    case Sof:
+    case StartOfFile:
         return "Start of File";
     case TagOpen:
         return "TagOpen";
@@ -30,7 +30,7 @@ string getTokenTypeName(TokenType type)
         return "AttributeValue";
     case Text:
         return "Text";
-    case Eof:
+    case EndOfFile:
         return "End of File";
     default:
         return "Unknown";
@@ -51,17 +51,17 @@ void Token::setValue(string value)
     this->value = value;
 }
 // Return token type
-TokenType Token::getType()
+TokenType Token::getType() const
 {
     return type;
 }
 // Return token value
-string Token::getValue()
+string Token::getValue() const
 {
     return value;
 }
 // Return token type as a string
-string Token::getTypeName()
+string Token::getTypeName() const
 {
     return getTokenTypeName(type);
 }
@@ -101,9 +101,9 @@ void Tokenizer::print()
 void Tokenizer::tokenize()
 {
     int lineNumber;
-    State currentState = Default;
+    State currentState = State_Default;
 
-    insertToken(Sof); // Insert end of file token
+    insertToken(StartOfFile); // Insert end of file token
 
     for (int i = 0; i < inputFile.length(); i++)
     {
@@ -194,7 +194,7 @@ void Tokenizer::tokenize()
         }
     }
     buffer.clear();
-    insertToken(Eof); // Insert end of file token
+    insertToken(EndOfFile); // Insert end of file token
 }
 // Output Tokens stored in a vector of class Token
 vector<Token> Tokenizer::getOutputVector()
