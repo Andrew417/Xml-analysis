@@ -1,0 +1,136 @@
+<library>
+    <metadata>
+        <createdBy>User123</createdBy>
+        <version major="1" minor="0">Initial Release</version>
+        <description>This is a long XML file to test the tokenizer.</description>
+    </metadata>
+
+    <books>
+        <book id="1" category="fiction">
+            <title>The Winds of Winter</title>
+            <author>George R. R. Martin</author>
+            <year>2025</year>
+            <summary>A long-awaited entry in the series.</summary>
+        </book>
+
+        <book id="2" category="science">
+            <title>A Brief History of Time</title>
+            <author>Stephen Hawking</author>
+            <year>1988</year>
+            <summary>Explores fundamental questions about the universe.</summary>
+        </book>
+
+        <book id="3" category="history">
+            <title>The Rise and Fall of Empires</title>
+            <author>J. M. Roberts</author>
+            <year>2002</year>
+            <summary>An extensive analysis of global empires.</summary>
+        </book>
+
+        <book id="4" category="philosophy">
+            <title>Meditations</title>
+            <author>Marcus Aurelius</author>
+            <year>180</year>
+            <summary>A classic work in Stoic philosophy.</summary>
+        </book>
+
+        <book id="5" category="technology">
+            <title>Clean Code</title>
+            <author>Robert C. Martin</author>
+            <year>2008</year>
+            <summary>A guide to writing clean and maintainable software.</summary>
+        </book>
+
+        <book id="6" category="fiction">
+            <title>1984</title>
+            <author>George Orwell</author>
+            <year>1949</year>
+            <summary>Dystopian novel exploring surveillance and control.</summary>
+        </book>
+
+        <book id="7" category="fiction">
+            <title>Brave New World</title>
+            <author>Aldous Huxley</author>
+            <year>1932</year>
+            <summary>A vision of a technologically advanced future society.</summary>
+        </book>
+
+        <book id="8" category="fantasy">
+            <title>The Hobbit</title>
+            <author>J. R. R. Tolkien</author>
+            <year>1937</year>
+            <summary>A prelude to the Lord of the Rings trilogy.</summary>
+        </book>
+
+        <book id="9" category="fantasy">
+            <title>The Fellowship of the Ring</title>
+            <author>J. R. R. Tolkien</author>
+            <year>1954</year>
+            <summary>The first book of the Lord of the Rings trilogy.</summary>
+        </book>
+
+        <book id="10" category="fantasy">
+            <title>The Two Towers</title>
+            <author>J. R. R. Tolkien</author>
+            <year>1954</year>
+            <summary>The second book of the Lord of the Rings trilogy.</summary>
+        </book>
+
+        <book id="11" category="fantasy">
+            <title>The Return of the King</title>
+            <author>J. R. R. Tolkien</author>
+            <year>1955</year>
+            <summary>The final book of the Lord of the Rings trilogy.</summary>
+        </book>
+
+        <book id="12" category="science">
+            <title>The Selfish Gene</title>
+            <author>Richard Dawkins</author>
+            <year>1976</year>
+            <summary>Introduces the gene-centered view of evolution.</summary>
+        </book>
+
+        <book id="13" category="space">
+            <title>The Universe in a Nutshell</title>
+            <author>Stephen Hawking</author>
+            <year>2001</year>
+            <summary>A follow-up to A Brief History of Time.</summary>
+        </book>
+
+        <book id="14" category="psychology">
+            <title>Thinking, Fast and Slow</title>
+            <author>Daniel Kahneman</author>
+            <year>2011</year>
+            <summary>Examines biases and heuristics in human judgment.</summary>
+        </book>
+
+        <book id="15" category="economics">
+            <title>Capital in the Twenty-First Century</title>
+            <author>Thomas Piketty</author>
+            <year>2013</year>
+            <summary>An in-depth analysis of wealth and income inequality.</summary>
+        </book>
+
+    </books>
+
+    <users>
+        <user id="u1" role="admin">
+            <name>John Doe</name>
+            <email>john@example.com</email>
+            <joined>2020-01-01</joined>
+        </user>
+
+        <user id="u2" role="member">
+            <name>Jane Smith</name>
+            <email>jane@example.com</email>
+            <joined>2021-03-12</joined>
+        </user>
+
+        <user id="u3" role="guest">
+            <name>Guest User</name>
+            <email>guest@example.com</email>
+            <joined>2024-09-30</joined>
+        </user>
+    </users>
+
+</library>

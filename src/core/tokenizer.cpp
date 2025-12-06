@@ -1,4 +1,3 @@
-#include <bits/stdc++.h>
 #include "tokenizer.h"
 using namespace std;
 
@@ -7,26 +6,110 @@ using namespace std;
  *   Text written
  * </Tag>
  */
+
+// === Implementing Free Functions
+
+// Return the string name of Tokentype enum
+string getTokenTypeName(TokenType type)
+{
+    switch (type)
+    {
+    case StartOfFile:
+        return "Start of File";
+    case TagOpen:
+        return "TagOpen";
+    case TagClose:
+        return "TagClose";
+    case TagEnd:
+        return "TagEnd";
+    case TagName:
+        return "TagName";
+    case AttributeName:
+        return "AttributeName";
+    case AttributeValue:
+        return "AttributeValue";
+    case Text:
+        return "Text";
+    case EndOfFile:
+        return "End of File";
+    default:
+        return "Unknown";
+    }
+}
+//===============================================================
+
+// === Token Class Methods ===
+
+// Change token type
+void Token::setTokenType(TokenType type)
+{
+    this->type = type;
+}
+// Change token value
+void Token::setValue(string value)
+{
+    this->value = value;
+}
+// Return token type
+TokenType Token::getType() const
+{
+    return type;
+}
+// Return token value
+string Token::getValue() const
+{
+    return value;
+}
+// Return token type as a string
+string Token::getTypeName() const
+{
+    return getTokenTypeName(type);
+}
+// Print token name & value
+// Ex: TagName user
+void Token::print()
+{
+    cout << this->getTypeName() << " " << value << endl;
+}
+//===============================================================
+
+// === Tokenizer Class Methods ===
+
+// Check if a Text field is empty
+bool Tokenizer::isAllWhitespace()
+{
+    for (char c : buffer)
+    {
+        if (!isspace(static_cast<unsigned char>(c)))
+            return false;
+    }
+    return true;
+}
+// Add current token to the output vector
 void Tokenizer::insertToken(TokenType type)
 {
-    medhat.emplace_back(type, buffer);
+    outputTokens.emplace_back(type, buffer, lineNumber);
 }
-
+// Print the output vector
 void Tokenizer::print()
 {
-    for (TokenClass t : medhat)
+    for (Token t : outputTokens)
         t.print();
 }
+// Tokenize current input File
+// Returns a vector of tokens
 void Tokenizer::tokenize()
 {
-    string inputFile;
-    State currentState = Default;
+    int lineNumber;
+    State currentState = State_Default;
+
+    insertToken(StartOfFile); // Insert end of file token
 
     for (int i = 0; i < inputFile.length(); i++)
     {
         char currentChar = inputFile[i];
         switch (currentState)
-        {
+        { // FSM
         case TAG_OPEN:
             buffer += currentChar;
             currentState = TAG_NAME;
@@ -62,14 +145,13 @@ void Tokenizer::tokenize()
             }
             break;
         case ATTRIBUTE_VALUE:
-            if (currentChar == '"')
+            if (currentChar == '"') // Ignore any quotation marks
                 continue;
-            else if (currentChar == '>')
+            if (currentChar == '>') // End of tag
             {
                 insertToken(AttributeValue);
                 buffer.clear();
                 currentState = TEXT; // Refer to the default case
-                continue;
             }
             else
             {
@@ -77,14 +159,13 @@ void Tokenizer::tokenize()
             }
             break;
         case TAG_CLOSE:
-            if (currentChar == '/')
+            if (currentChar == '/') // Ignore tag close character
                 continue;
-            else if (currentChar == '>')
+            if (currentChar == '>')
             {
                 insertToken(TagClose);
                 buffer.clear();
                 currentState = TEXT; // Refer to the default case
-                continue;
             }
             else
             {
@@ -92,11 +173,16 @@ void Tokenizer::tokenize()
             }
             break;
         default:
+            // Default case + Text Case
             if (currentChar == '\n')
-                continue;
+            {
+                lineNumber++;
+            }
             else if (currentChar == '<')
             {
-                insertToken(Text);
+                if (!isAllWhitespace())
+                    insertToken(Text); // Insert a token of the Text type
+
                 buffer.clear();
                 currentState = (inputFile[i + 1] == '/') ? TAG_CLOSE : TAG_OPEN;
             }
@@ -108,5 +194,12 @@ void Tokenizer::tokenize()
         }
     }
     buffer.clear();
-    insertToken(Eof);
+    insertToken(EndOfFile); // Insert end of file token
 }
+// Output Tokens stored in a vector of class Token
+vector<Token> Tokenizer::getOutputVector()
+{
+    tokenize();
+    return outputTokens;
+}
+//===============================================================

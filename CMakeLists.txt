@@ -41,11 +41,13 @@ set(CORE_SOURCES
     src/core/level2/graph.h
     src/core/level2/network_analysis.h
     src/core/level2/post_search.h
+
+    test/TokenizerTest/test_tokenizer.cpp
 )
 
 # Console application sources
 set(CONSOLE_SOURCES
-    src/console/main.cpp
+    src/console/main_console.cpp
     src/console/CLI.cpp
     src/console/CLI.h
 )
@@ -66,8 +68,8 @@ add_library(XmlCore STATIC ${CORE_SOURCES})
 # ============================================
 # CONSOLE APPLICATION (No Qt needed)
 # ============================================
-add_executable(Xml-analysis-CLI ${CONSOLE_SOURCES})
-target_link_libraries(Xml-analysis-CLI PRIVATE XmlCore)
+add_executable(xml_editor ${CONSOLE_SOURCES})
+target_link_libraries(xml_editor PRIVATE XmlCore)
 
 # ============================================
 # ENGINE TEST (No Qt needed)
