@@ -7,6 +7,37 @@ using namespace std;
  * </Tag>
  */
 
+// === Implementing Free Functions
+
+// Return the string name of Tokentype enum
+string getTokenTypeName(TokenType type)
+{
+    switch (type)
+    {
+    case Sof:
+        return "Start of File";
+    case TagOpen:
+        return "TagOpen";
+    case TagClose:
+        return "TagClose";
+    case TagEnd:
+        return "TagEnd";
+    case TagName:
+        return "TagName";
+    case AttributeName:
+        return "AttributeName";
+    case AttributeValue:
+        return "AttributeValue";
+    case Text:
+        return "Text";
+    case Eof:
+        return "End of File";
+    default:
+        return "Unknown";
+    }
+}
+//===============================================================
+
 // === Token Class Methods ===
 
 // Change token type

@@ -89,29 +89,4 @@ public:
 // === Functions ===
 
 // Return the string name of Tokentype enum
-string getTokenTypeName(TokenType type)
-{
-    switch (type)
-    {
-    case Sof:
-        return "Start of File";
-    case TagOpen:
-        return "Tag Open";
-    case TagClose:
-        return "Tag Close";
-    case TagEnd:
-        return "Tag End";
-    case TagName:
-        return "Tag Name";
-    case AttributeName:
-        return "Attribute Name";
-    case AttributeValue:
-        return "Attribute Value";
-    case Text:
-        return "Text";
-    case Eof:
-        return "End of File";
-    default:
-        return "Unknown";
-    }
-}
+string getTokenTypeName(TokenType type);
