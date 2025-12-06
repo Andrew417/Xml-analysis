@@ -61,29 +61,7 @@ public:
     // Return token type name
     string getTokenType()
     {
-        switch (type)
-        {
-        case Sof:
-            return "Start of File";
-        case TagOpen:
-            return "TagOpen";
-        case TagClose:
-            return "TagClose";
-        case TagEnd:
-            return "TagEnd";
-        case TagName:
-            return "TagName";
-        case AttributeName:
-            return "AttributeName";
-        case AttributeValue:
-            return "AttributeValue";
-        case Text:
-            return "Text";
-        case Eof:
-            return "End of File";
-        default:
-            return "Unknown";
-        }
+        return getTokenTypeName(type);
     }
     // Return token value
     string getValue()
@@ -131,3 +109,33 @@ public:
     // Print the output vector
     void print();
 };
+
+// === Functions ===
+
+// Return the string name of Tokentype enum
+string getTokenTypeName(TokenType type)
+{
+    switch (type)
+    {
+    case Sof:
+        return "Start of File";
+    case TagOpen:
+        return "Tag Open";
+    case TagClose:
+        return "Tag Close";
+    case TagEnd:
+        return "Tag End";
+    case TagName:
+        return "Tag Name";
+    case AttributeName:
+        return "Attribute Name";
+    case AttributeValue:
+        return "Attribute Value";
+    case Text:
+        return "Text";
+    case Eof:
+        return "End of File";
+    default:
+        return "Unknown";
+    }
+}
