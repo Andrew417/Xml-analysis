@@ -6,19 +6,18 @@ using namespace std;
  *   Text written
  * </Tag>
  */
+
 void Tokenizer::insertToken(TokenType type)
 {
     outputTokens.emplace_back(type, buffer, lineNumber);
 }
-
 void Tokenizer::print()
 {
-    for (TokenClass t : outputTokens)
+    for (Token t : outputTokens)
         t.print();
 }
-vector<TokenClass> Tokenizer::tokenize()
+vector<Token> Tokenizer::tokenize()
 {
-    string inputFile;
     int lineNumber;
     State currentState = Default;
 
@@ -26,7 +25,7 @@ vector<TokenClass> Tokenizer::tokenize()
     {
         char currentChar = inputFile[i];
         switch (currentState)
-        {
+        { // FSM
         case TAG_OPEN:
             buffer += currentChar;
             currentState = TAG_NAME;
@@ -62,14 +61,13 @@ vector<TokenClass> Tokenizer::tokenize()
             }
             break;
         case ATTRIBUTE_VALUE:
-            if (currentChar == '"')
+            if (currentChar == '"') // Ignore any quotation marks
                 continue;
-            else if (currentChar == '>')
+            if (currentChar == '>') // End of tag
             {
                 insertToken(AttributeValue);
                 buffer.clear();
                 currentState = TEXT; // Refer to the default case
-                continue;
             }
             else
             {
@@ -77,14 +75,13 @@ vector<TokenClass> Tokenizer::tokenize()
             }
             break;
         case TAG_CLOSE:
-            if (currentChar == '/')
+            if (currentChar == '/') // Ignore tag close character
                 continue;
-            else if (currentChar == '>')
+            if (currentChar == '>')
             {
                 insertToken(TagClose);
                 buffer.clear();
                 currentState = TEXT; // Refer to the default case
-                continue;
             }
             else
             {
@@ -92,11 +89,14 @@ vector<TokenClass> Tokenizer::tokenize()
             }
             break;
         default:
+            // Default case + Text Case
             if (currentChar == '\n')
+            {
                 lineNumber++;
+            }
             else if (currentChar == '<')
             {
-                insertToken(Text);
+                insertToken(Text); // Insert a token of the Text type
                 buffer.clear();
                 currentState = (inputFile[i + 1] == '/') ? TAG_CLOSE : TAG_OPEN;
             }
@@ -108,6 +108,6 @@ vector<TokenClass> Tokenizer::tokenize()
         }
     }
     buffer.clear();
-    insertToken(Eof);
+    insertToken(Eof); // Insert end of file token
     return outputTokens;
 }

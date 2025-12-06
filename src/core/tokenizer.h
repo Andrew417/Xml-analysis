@@ -1,32 +1,23 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// === Structs ===
-/*struct Token
-{
-    TokenType type;
-    string value;
-};*/
-//===========================
-
 // === Enums ===
 enum State
-{
-    TEXT,
-    TAG_OPEN,
-    TAG_NAME,
-    ATTRIBUTE_NAME,
-    ATTRIBUTE_VALUE,
-    TAG_CLOSE,
-    Default // At the start
+{ // States of tokenizer (FSM Style)
+    TEXT,               // Outside of any tag
+    TAG_OPEN,           // Encounter a tag (opening or closing)
+    TAG_NAME,           // Encounter tag name
+    ATTRIBUTE_NAME,     // Encounter attribute name
+    ATTRIBUTE_VALUE,    // Encounter attribute value
+    TAG_CLOSE,          // End of a tag (goimg outside a tag)
+    Default             // At the start
 };
 
 enum TokenType
-{
-    TagOpen,  // <
-    TagClose, // </
-    TagEnd,   // >
-    // TagSelfClose,   // />
+{ // Type of used tokens
+    TagOpen,        // <
+    TagClose,       // </
+    TagEnd,         // >
     TagName,        // book, price, title
     AttributeName,  // id, currency
     AttributeValue, // "1", "USD"
@@ -36,71 +27,81 @@ enum TokenType
 //===========================
 
 // === Classes ===
-class TokenClass
+class Token
 {
 private:
-    TokenType type;
-    string value = "";
-    int lineNumber;
+    TokenType type;     // Token type
+    string value = "";  // Token Value
+    int lineNumber;     // Line number of tag or text
 
 public:
-    TokenClass(TokenType type, string value, int lineNumber)
+    // Token Constructor
+    Token(TokenType type, string value, int lineNumber)
     {
         this->type = type;
         this->value = value;
         this->lineNumber = lineNumber;
     }
+
+    // Insert deconstructor & copy constructor
+
+    // === Methods ===
+
+    // Change token type
     void setTokenType(TokenType type)
     {
         this->type = type;
     }
+    // Change token value
     void setValue(string value)
     {
         this->value = value;
     }
+    // Return token type
     TokenType getTokenType()
     {
         return type;
     }
+    // Return token value
     string getValue()
     {
         return value;
     }
+    // Print token type & value 
+    //Ex: TagName user 
     void print(){
         cout << type << " " << value << endl;
     }
 
 };
 
+// This class converts an XML file into tokens
 class Tokenizer
 {
 private:
-    string inputFile;
-    string buffer = "";
-    vector<TokenClass> outputTokens;
-    int lineNumber = 1;
+    string inputFile;               // XML File to read
+    string buffer = "";             // Current string buffer
+    vector<Token> outputTokens;     // Vector for storing tokens
+    int lineNumber = 1;             // Line number counter
+
+    // Add current token to the output vector
+    void insertToken(TokenType type);
+    // Print the output vector
+    void print();
 
 public:
+    // Tokenizer constructor
     Tokenizer(string inputFile)
     {
         this->inputFile = inputFile;
     }
 
-    vector<TokenClass> tokenize();
+    // Insert deconstructor & copy constructor
 
-    void insertToken(TokenType type);
+    // Tokenize current input File
+    // Returns a vector of tokens
+    vector<Token> tokenize();
 
-    void print();
+
 };
 
-// === Global Variables ===
-//vector<Token> tokens;
-//vector<TokenClass> medhat;
-//string buffer;
-//===========================
-
-// === Functions ===
-/*void insertTokenStruct(TokenType type)
-{
-    tokens.push_back({type, buffer});
-}*/

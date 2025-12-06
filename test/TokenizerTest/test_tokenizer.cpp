@@ -13,9 +13,9 @@ int main(){
 
     Tokenizer *tokenizerTest = new Tokenizer(inputFile);
 
-    vector<TokenClass> tokens1 = tokenizerTest->tokenize();
+    vector<Token> tokens1 = tokenizerTest->tokenize();
 
-    for(TokenClass t : tokens1)
+    for(Token t : tokens1)
         t.print();
 
 
