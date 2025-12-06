@@ -137,13 +137,13 @@ string minifyXML(const string &input)
 
 // This function handles reading from an input XML file,
 // calling the minifier, and writing the result to an output file
-string minifyXMLFile(const string &inputFile, const string &outputFile)
+string minifyXMLFile(const string &inputFileName, const string &outputFileName)
 {
     // Open input file
-    ifstream in(inputFile);
+    ifstream in(inputFileName);
     if (!in.is_open())
     {
-        cerr << "Error: Cannot open " << inputFile << endl;
+        cerr << "Error: Cannot open " << inputFileName << endl;
         return "";
     }
 
@@ -157,19 +157,19 @@ string minifyXMLFile(const string &inputFile, const string &outputFile)
     in.close();
 
     // Minify the file content
-    string result = minifyXML(content);
+    string data = minifyXML(content);
 
     // Create the output file
-    ofstream out(outputFile);
+    ofstream out(outputFileName);
     if (!out.is_open())
     {
-        cerr << "Error: Cannot create " << outputFile << endl;
+        cerr << "Error: Cannot create " << outputFileName << endl;
         return "";
     }
 
     // Write the minified XML into the output file
-    out << result;
+    out << data;
     out.close();
 
-    return result; // Successfully completed
+    return data; // Successfully completed
 }

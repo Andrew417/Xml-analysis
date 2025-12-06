@@ -4,22 +4,22 @@
 
 using namespace std;
 
+// to make code work from terminal add this to use environment variables
+// {YOUR_ROOT_PATH}\Xml-analysis\build , replace your YOUR_ROOT_PATH with your root path
 int main(int argc, char *argv[])
 {
     if (argc < 2)
     {
-        cout << "No command provided.\n";
+        cerr << "Error: No command provided." << endl;
         return 1;
     }
 
     string command = argv[1];
-
-    // Optional arguments
     string inputFile;
     string outputFile;
-    bool fixErrors = false; // for verify
+    bool fixErrors = false;
 
-    // Parse flags: very minimal generic parser
+    // Parse arguments
     for (int i = 2; i < argc; ++i)
     {
         string arg = argv[i];
@@ -31,11 +31,15 @@ int main(int argc, char *argv[])
             fixErrors = true;
     }
 
+    // Route commands
     if (command == "mini")
-        return runMinify(inputFile, outputFile) ? 0 : 1;
+    {
+        string result = runMinify(inputFile, outputFile);
+        return result.empty() ? 1 : 0; // ✅ 0 = success, 1 = failure
+    }
     else
     {
-        cout << "Unknown command: " << command << endl;
+        cerr << "Error: Unknown command: " << command << endl;
         return 1;
     }
 }

@@ -68,7 +68,7 @@
                 "--build",
                 "${workspaceFolder}\\build",
                 "--target",
-                "Xml-analysis-CLI"
+                "xml_editor"
             ],
             "options": {
                 "env": {
@@ -77,7 +77,7 @@
             },
             "problemMatcher": [
                 "$gcc"
-            ]
+            ],
         },
         {
             "label": "Run Engine",
@@ -112,7 +112,7 @@
         {
             "label": "Run CLI",
             "type": "shell",
-            "command": "${workspaceFolder}\\build\\Xml-analysis-CLI.exe",
+            "command": "${workspaceFolder}\\build\\xml_editor.exe",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "env": {
