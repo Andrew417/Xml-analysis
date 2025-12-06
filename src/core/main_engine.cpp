@@ -26,11 +26,10 @@ int main()
 
 
     // === Tokenizer Test ===
-    Tokenizer *tokenizerTest = new Tokenizer(inputFile);
+    Tokenizer *sample1 = new Tokenizer(inputFile);
+    vector<Token> tokens = sample1->getOutputVector();
 
-    vector<Token> tokens1 = tokenizerTest->tokenize();
-
-    for(Token t : tokens1)
+    for(Token t : tokens)
         t.print();
 
     return 0;

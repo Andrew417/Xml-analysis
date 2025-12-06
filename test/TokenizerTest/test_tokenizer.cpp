@@ -1,23 +1,30 @@
 #include <bits/stdc++.h>
 #include "../src/core/tokenizer.h"
 using namespace std;
+/*
+class TestTokenizer{
+private:
+    string inputFile;
 
 
-int main(){
+public:
+    // Run a test for tokenizer
+    // Pass the file path as string argument 
+    TestTokenizer(string filePath){
+        ifstream file(filePath);
+        stringstream buffer;
 
-    ifstream file("test/TokenizerTest/Samples/xml_sample_1.xml");
-    stringstream buffer;
-
-    buffer << file.rdbuf();   // read whole file
-    string inputFile = buffer.str();
-
-    Tokenizer *tokenizerTest = new Tokenizer(inputFile);
-
-    vector<Token> tokens1 = tokenizerTest->tokenize();
-
-    for(Token t : tokens1)
-        t.print();
+        buffer << file.rdbuf();   // read whole file
+        inputFile = buffer.str();
+    }
+    // Return a vector of the tokens
+    vector<Token> getTokens(){
+        Tokenizer *sample1 = new Tokenizer(inputFile);
+        return sample1->getOutputVector();
+    }
 
 
 
-}
+
+};*/
+
