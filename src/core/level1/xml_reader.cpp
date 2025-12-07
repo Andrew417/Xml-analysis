@@ -3,8 +3,9 @@
 #include <sstream>
 #include <iostream>
 
-std::string readXmlFile(std::string filePath)
+std::string readXmlFile(const std::string &filePath)
 {
+    // File path
 
     // Try different paths for different IDEs
     std::string paths[] = {
