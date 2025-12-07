@@ -28,7 +28,9 @@ private:
     bool *marks;                        // Bool to check whether this node was visited
     std::vector<UserNode> vertices;     // Vector with vertex names
 
+    // Extract vertices from the vertices vector
     void extractVertices();
+    // Extract connections from the vertices vector 
     void extractEdges();
 
 public:
@@ -74,6 +76,8 @@ public:
     bool isMarked(UserNode v) const;
 
     // === Project Specific ===
+
+    // Return a list of posts by searching for a word or a topic
     vector<Post> postSearch(string word);
 
 };
