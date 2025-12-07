@@ -84,7 +84,10 @@ string Token::getTypeName() const
 // Ex: TagName user
 void Token::print()
 {
-    cout << this->getTypeName() << " " << value << " " << lineNumber << endl;
+    if (this->getType() == EndOfFile || this->getType() == StartOfFile)
+        cout << this->getTypeName() << endl;
+    else
+        cout << this->getTypeName() << " " << value << " " << lineNumber << endl;
 }
 //===============================================================
 
