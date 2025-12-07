@@ -8,7 +8,6 @@ using namespace std;
 
 int main()
 {
-    // === Test Minifier ===
 
     // reading the file
     string inputFile = readXmlFile("resources/data/input_sample.xml");
@@ -18,6 +17,8 @@ int main()
     string minfied_file = minifyXMLFile("resources/data/input_sample.xml", outputFile);
     // cout << "Minified XML saved to: " << minfied_file << endl;
 
+    // === Test Minifier ===
+
     // ===============================================
 
     // ifstream file("test/TokenizerTest/Samples/xml_sample_2.xml");
@@ -26,38 +27,29 @@ int main()
     // buffer << file.rdbuf(); // read whole file
     // string inputFile = buffer.str();
 
-    // // === Tokenizer Test ===
+    // === Tokenizer Test ===
+
     // Tokenizer *sample1 = new Tokenizer(inputFile);
     // vector<Token> tokens = sample1->getOutputVector();
 
     // for (Token t : tokens)
     //     t.print();
 
-    //====== Tree Test ============
+    //====== Test Tree ============
     Tokenizer tokenizer(inputFile);
     vector<Token> tokens = tokenizer.getOutputVector();
 
     // Optional: print tokens for debugging
-    //cout << "---- Tokens ----" << endl;
+    // cout << "---- Tokens ----" << endl;
     // tokenizer.print();
     // cout << endl;
 
-    // -----------------------------------------------------------
-    // 3) Parse into tree
-    // -----------------------------------------------------------
-    Parser *parser = new Parser(tokens);
+    Parser *parser = new Parser(tokens); // 3) Parse into tree
     NodeClass *root = parser->parse();
 
-    // -----------------------------------------------------------
-    // 4) DFS Print the tree
-    // -----------------------------------------------------------
     cout << "---- DFS Tree ----" << endl;
-    dfsPrint(root);
-
-    // -----------------------------------------------------------
-    // 5) Cleanup
-    // -----------------------------------------------------------
-    parser->deleteTree(root);
+    dfsPrint(root);           // 4) DFS Print the tree
+    parser->deleteTree(root); // 5) Cleanup
 
     return 0;
 }
