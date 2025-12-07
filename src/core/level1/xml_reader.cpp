@@ -3,10 +3,9 @@
 #include <sstream>
 #include <iostream>
 
-std::string readXmlFile()
+std::string readXmlFile(const std::string &filePath)
 {
     // File path
-    std::string filePath = "resources/data/input_sample.xml";
 
     // Try different paths for different IDEs
     std::string paths[] = {
