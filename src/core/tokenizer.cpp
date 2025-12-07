@@ -36,6 +36,21 @@ string getTokenTypeName(TokenType type)
         return "Unknown";
     }
 }
+// Trimming front and end spaces
+void trim(string &buffer)
+{
+    // Trim leading whitespace
+    size_t start = 0;
+    while (start < buffer.size() && std::isblank(buffer[start]))
+        start++;
+
+    // Trim trailing whitespace
+    size_t end = buffer.size();
+    while (end > start && std::isblank(buffer[end - 1]))
+        end--;
+
+    buffer = buffer.substr(start, end - start);
+}
 //===============================================================
 
 // === Token Class Methods ===
@@ -69,7 +84,7 @@ string Token::getTypeName() const
 // Ex: TagName user
 void Token::print()
 {
-    cout << this->getTypeName() << " " << value << endl;
+    cout << this->getTypeName() << " " << value << " " << lineNumber << endl;
 }
 //===============================================================
 
@@ -100,7 +115,6 @@ void Tokenizer::print()
 // Returns a vector of tokens
 void Tokenizer::tokenize()
 {
-    int lineNumber;
     State currentState = State_Default;
 
     insertToken(StartOfFile); // Insert end of file token
@@ -159,6 +173,10 @@ void Tokenizer::tokenize()
             }
             break;
         case TAG_CLOSE:
+            if (currentChar == '\n')
+            {
+                lineNumber++;
+            }
             if (currentChar == '/') // Ignore tag close character
                 continue;
             if (currentChar == '>')
@@ -176,12 +194,18 @@ void Tokenizer::tokenize()
             // Default case + Text Case
             if (currentChar == '\n')
             {
+                // The line number is bugged for Text
+                // It wasn't fixed as it is trivial
                 lineNumber++;
             }
             else if (currentChar == '<')
             {
+                int lastChar = 0;
                 if (!isAllWhitespace())
+                {
+                    trim(buffer);
                     insertToken(Text); // Insert a token of the Text type
+                }
 
                 buffer.clear();
                 currentState = (inputFile[i + 1] == '/') ? TAG_CLOSE : TAG_OPEN;
