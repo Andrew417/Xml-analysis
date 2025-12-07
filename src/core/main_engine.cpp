@@ -38,15 +38,15 @@ int main()
     vector<Token> tokens = tokenizer.getOutputVector();
 
     // Optional: print tokens for debugging
-    cout << "---- Tokens ----" << endl;
+    //cout << "---- Tokens ----" << endl;
     // tokenizer.print();
     // cout << endl;
 
     // -----------------------------------------------------------
     // 3) Parse into tree
     // -----------------------------------------------------------
-    Parser parser(tokens);
-    NodeClass *root = parser.parse();
+    Parser *parser = new Parser(tokens);
+    NodeClass *root = parser->parse();
 
     // -----------------------------------------------------------
     // 4) DFS Print the tree
@@ -57,7 +57,7 @@ int main()
     // -----------------------------------------------------------
     // 5) Cleanup
     // -----------------------------------------------------------
-    parser.deleteTree(root);
+    parser->deleteTree(root);
 
     return 0;
 }
