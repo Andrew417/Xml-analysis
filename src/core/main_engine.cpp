@@ -18,7 +18,7 @@ int main()
 */
 // ===============================================
 
-    ifstream file("test/TokenizerTest/Samples/xml_sample_2.xml");
+    ifstream file("resources/data/Input_sample.xml");
     stringstream buffer;
 
     buffer << file.rdbuf();   // read whole file
