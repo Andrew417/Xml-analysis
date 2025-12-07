@@ -26,7 +26,7 @@
             "name": "Debug CLI",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/Xml-analysis-CLI.exe",
+            "program": "${workspaceFolder}/build/xml_editor.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

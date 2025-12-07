@@ -1,20 +1,17 @@
 #include "CLI.h"
 #include "minify.h"
 #include <filesystem>
-#include <iostream>
 
 using namespace std;
 
-bool runMinify(const string &inputFile, const string &outputFile)
-{
-    filesystem::create_directories("resources/data"); // ensure directory exists
-    if (!::minifyXMLFile(inputFile, outputFile))      // call your existing function
-    {
-        cerr << "Minification failed for " << inputFile << endl;
-        return false;
-    }
-    return true;
-}
+const string DATA_PATH = "resources/data/";
 
-// Similarly, implement runVerify, runFormat, runJson, runCompress, runDecompress
-// Each function handles the logic, error reporting, printing, and optional file creation
+string runMinify(const string &inputFile, const string &outputFile)
+{
+    filesystem::create_directories(DATA_PATH);
+
+    string input = DATA_PATH + inputFile;
+    string output = DATA_PATH + outputFile;
+
+    return minifyXMLFile(input, output);
+}
