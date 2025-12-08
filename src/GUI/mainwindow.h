@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "../core/level1/minify.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui
@@ -16,7 +17,14 @@ class MainWindow : public QMainWindow
 
 public:
     MainWindow(QWidget *parent = nullptr);
+    void fixingLineNumberToWidget();
     ~MainWindow();
+
+private slots:
+    void onOpenFile();
+    void onSaveFile();
+    void onMinify();
+    void onExport();
 
 private:
     Ui::MainWindow *ui;

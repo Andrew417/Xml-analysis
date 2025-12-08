@@ -58,8 +58,10 @@ set(CONSOLE_SOURCES
 set(GUI_SOURCES
     src/GUI/app.cpp
     src/GUI/mainwindow.cpp
+    src/GUI/linenumbertextedit.cpp
     src/GUI/app.h
     src/GUI/mainwindow.h
+    src/GUI/linenumbertextedit.h
 )
 
 # ============================================
