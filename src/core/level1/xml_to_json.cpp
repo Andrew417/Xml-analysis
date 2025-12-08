@@ -2,6 +2,7 @@
 #include <cctype>
 #include <cmath>
 #include <limits>
+#include <sstream>
 
 // Helper: escape JSON special characters
 std::string escapeJsonString(const std::string &input)
@@ -220,8 +221,9 @@ void nodeToJson(NodeClass *node, std::ostringstream &out, bool pretty, int level
 }
 
 // Top-level function
-std::string convertXmlToJson(NodeClass *root, bool pretty, int indentSize)
+std::string convertXmlToJson(NodeClass *root, int indentSize)
 {
+    bool pretty = true;
     if (!root)
         return "{}";
 
@@ -239,4 +241,21 @@ std::string convertXmlToJson(NodeClass *root, bool pretty, int indentSize)
     out << "}";
 
     return out.str();
+}
+
+void xmlToJsonWrapper(std::string &input, std::string &out)
+{
+    // Parse the XML input
+    Tokenizer tokenizer(input);
+    std::vector<Token> tokens = tokenizer.getOutputVector();
+    Parser parser(tokens);
+    NodeClass *root = parser.parse();
+
+    std::ofstream jsonFile(out);
+    jsonFile << convertXmlToJson(root, 2);
+
+    jsonFile.close();
+
+    // Clean up
+    parser.deleteTree(root);
 }

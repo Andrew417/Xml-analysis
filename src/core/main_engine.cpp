@@ -1,6 +1,7 @@
 #include <bits/stdc++.h>
 #include "level1/xml_reader.h"
 #include "level1/minify.h"
+#include "../level1/xml_to_json.h"
 #include "../test/test_tree.cpp"
 #include <vector>
 
@@ -48,8 +49,12 @@ int main()
     NodeClass *root = parser->parse();
 
     cout << "---- DFS Tree ----" << endl;
-    dfsPrint(root);           // 4) DFS Print the tree
-    parser->deleteTree(root); // 5) Cleanup
+    // dfsPrint(root); // 4) DFS Print the tree
+
+    cout << "\n\n---- JSON Output ----\n";
+    std::string jsonOutputFile = "resources/data/Output.json";
+
+    xmlToJsonWrapper(inputFile, jsonOutputFile);
 
     return 0;
 }
