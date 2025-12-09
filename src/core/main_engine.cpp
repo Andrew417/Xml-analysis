@@ -1,7 +1,6 @@
 #include <bits/stdc++.h>
 #include "level1/xml_reader.h"
 #include "level1/minify.h"
-#include "../level1/xml_to_json.h"
 #include "../test/test_tree.cpp"
 #include <vector>
 
@@ -9,6 +8,11 @@ using namespace std;
 
 int main()
 {
+
+    // reading the file
+    string inputFile = readXmlFile("resources/data/input_sample.xml");
+    // cout << inputFile << endl;
+
     string outputFile = "resources/data/Minified_output.xml";
     string minfied_file = minifyXMLFile("resources/data/input_sample.xml", outputFile);
     // cout << "Minified XML saved to: " << minfied_file << endl;
@@ -44,12 +48,8 @@ int main()
     NodeClass *root = parser->parse();
 
     cout << "---- DFS Tree ----" << endl;
-    // dfsPrint(root); // 4) DFS Print the tree
-
-    cout << "\n\n---- JSON Output ----\n";
-    std::string jsonOutputFile = "resources/data/Output.json";
-
-    xmlToJsonWrapper(inputFile, jsonOutputFile);
+    dfsPrint(root);           // 4) DFS Print the tree
+    parser->deleteTree(root); // 5) Cleanup
 
     return 0;
 }
