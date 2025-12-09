@@ -54,6 +54,7 @@ public:
     TokenType getType() const;
     string getTypeName() const;
     string getValue() const;
+    int getLineNumber() const;
 
     void print();
 };
