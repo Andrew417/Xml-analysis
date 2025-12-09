@@ -18,6 +18,7 @@ struct UserNode
 };
 
 //=== Unweighted Directed Graph Implementation (Adjacency Matrix) ===
+// To Do: Check if each user knows his own followers
 class Graph
 {
 private:
