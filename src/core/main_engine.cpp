@@ -2,7 +2,11 @@
 #include "level1/xml_reader.h"
 #include "level1/minify.h"
 #include "../test/test_tree.cpp"
+#include "verify.h"
+#include "fix.h"
 #include <vector>
+#include "../test/test_verify.cpp"
+#include "../test/test_fix.cpp"
 
 using namespace std;
 
@@ -50,6 +54,18 @@ int main()
     cout << "---- DFS Tree ----" << endl;
     dfsPrint(root);           // 4) DFS Print the tree
     parser->deleteTree(root); // 5) Cleanup
+
+        // ===== ADD YOUR VERIFICATION HERE =====
+    // This is non-intrusive - added at the end
+    cout << "\n========================================" << endl;
+    cout << "XML Verification Check" << endl;
+    cout << "========================================" << endl;
+    
+    // Re-use the tokens already generated
+    XMLChecker checker(tokens, inputFile);
+    bool isValid = checker.verify();
+    cout<<checker.getFixedContent();    
+    // ======================================
 
     return 0;
 }
