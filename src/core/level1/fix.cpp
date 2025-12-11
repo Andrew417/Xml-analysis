@@ -9,6 +9,15 @@ using namespace std;
  **************************************/
 void XMLFixer::fix(XMLChecker& checker)
 {
+    // First check if XML is already valid
+    bool isValid = checker.errors.empty();
+    if (isValid) {
+        // If no errors, keep original content or reconstructed valid content
+        checker.fixedContent = checker.originalContent;
+        cout << "XML is already valid. No fixes applied." << endl;
+        return;
+    }
+    
     checker.fixedContent.clear();
     vector<string> stack; // only tag names needed for reconstruction
 
@@ -109,7 +118,8 @@ void XMLFixer::fix(XMLChecker& checker)
         /************ ORPHAN ATTRIBUTES ************/
         else if (t == AttributeName || t == AttributeValue)
         {
-            checker.fixedContent += " " + checker.tokens[i].getValue();
+            // Skip orphan attributes - they shouldn't appear outside tags
+            continue;
         }
     }
 
