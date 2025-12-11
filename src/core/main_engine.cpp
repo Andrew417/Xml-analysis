@@ -64,8 +64,26 @@ int main()
     // Re-use the tokens already generated
     XMLChecker checker(tokens, inputFile);
     bool isValid = checker.verify();
-    cout<<checker.getFixedContent();    
+    checker.printErrors();    
     // ======================================
+
+    /*cout << string(70, '=') << endl;
+    cout << "XML VERIFIER TEST SUITE" << endl;
+    cout << "Comprehensive testing of verify() functionality" << endl;
+    cout << string(70, '=') << endl;
+    
+    // Run the comprehensive test suite
+    runComprehensiveTestSuite();
+    
+    // Run specific functionality tests
+    testSpecificFunctionality();
+    
+    cout << "\n" << string(70, '=') << endl;
+    cout << "ALL TESTS COMPLETED" << endl;
+    cout << string(70, '=') << endl;*/
+    
+
+    
 
     return 0;
 }
