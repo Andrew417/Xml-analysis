@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document>
+    <title>Test Document</title>
+    <content>
+        <paragraph>This is the first paragraph of text.</paragraph>
+        <paragraph>This is the second paragraph with more details about the project and XML formatting.</paragraph>
+    </content>
+    <author>
+        <name>Author Name</name>
+        <email>author@example.com</email>
+    </author>
+</document>
