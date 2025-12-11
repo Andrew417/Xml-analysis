@@ -13,8 +13,9 @@ using namespace std;
 
 int main()
 {
+    string inputFile = readXmlFile("resources/data/input_sample.xml");
     string outputFile = "resources/data/Minified_output.xml";
-    string minfied_file = minifyXMLFile("resources/data/input_sample.xml", outputFile);
+    // string minfied_file = minifyXMLFile("resources/data/input_sample.xml", outputFile);
     // cout << "Minified XML saved to: " << minfied_file << endl;
 
     // === Test Minifier ===
@@ -55,16 +56,16 @@ int main()
 
     xmlToJsonWrapper(inputFile, jsonOutputFile);
 
-        // ===== ADD YOUR VERIFICATION HERE =====
+    // ===== ADD YOUR VERIFICATION HERE =====
     // This is non-intrusive - added at the end
     cout << "\n========================================" << endl;
     cout << "XML Verification Check" << endl;
     cout << "========================================" << endl;
-    
+
     // Re-use the tokens already generated
     XMLChecker checker(tokens, inputFile);
     bool isValid = checker.verify();
-    cout<<checker.getFixedContent();    
+    cout << checker.getFixedContent();
     // ======================================
 
     return 0;
