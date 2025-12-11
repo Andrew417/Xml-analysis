@@ -53,4 +53,4 @@ public:
     void deleteTree(NodeClass *node);
 };
 
-#endif
+#endif // PARSER_H

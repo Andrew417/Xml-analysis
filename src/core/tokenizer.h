@@ -98,4 +98,4 @@ string getTokenTypeName(TokenType type);
 // Trimming front and end spaces
 void trim(string &buffer);
 
-#endif
+#endif // TOKENIZER_H

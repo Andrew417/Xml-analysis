@@ -99,33 +99,22 @@ string minifyXML(const string &input)
         // ----- TEXT CONTENT BETWEEN TAGS -----
         else
         {
-            // This part handles text between tags (not tag names or attributes)
-            if (c == ' ' || c == '\n' || c == '\t')
+            if (isspace(c))
             {
+                // Skip repeated whitespace
+                size_t j = i + 1;
+                while (j < input.length() && isspace(input[j])) j++;
 
-                // Remove repeated spaces and new lines between words
-                if (!output.empty() && output.back() != ' ' && output.back() != '<')
+                // Only add a space if previous character is not '>' (so we don't add a space after <body> or <topic>)
+                if (!output.empty() && output.back() != '>' && j < input.length() && input[j] != '<')
                 {
-
-                    size_t j = i + 1;
-                    while (j < input.length() &&
-                           (input[j] == ' ' || input[j] == '\n' || input[j] == '\t'))
-                    {
-                        j++;
-                    }
-
-                    // Only insert one space if text continues (not a new tag)
-                    if (j < input.length() && input[j] != '<')
-                    {
-                        output += ' ';
-                    }
-
-                    i = j - 1;
+                    output += ' ';
                 }
+
+                i = j - 1; // skip the extra spaces
             }
             else
             {
-                // Normal text characters are copied as they are
                 output += c;
             }
         }
