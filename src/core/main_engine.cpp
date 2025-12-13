@@ -3,14 +3,19 @@
 #include "level1/minify.h"
 #include "../level1/xml_to_json.h"
 #include "../test/test_tree.cpp"
+#include "verify.h"
+#include "fix.h"
 #include <vector>
+#include "../test/test_verify.cpp"
+#include "../test/test_fix.cpp"
 
 using namespace std;
 
 int main()
 {
+    string inputFile = readXmlFile("resources/data/input_sample.xml");
     string outputFile = "resources/data/Minified_output.xml";
-    string minfied_file = minifyXMLFile("resources/data/input_sample.xml", outputFile);
+    // string minfied_file = minifyXMLFile("resources/data/input_sample.xml", outputFile);
     // cout << "Minified XML saved to: " << minfied_file << endl;
 
     // === Test Minifier ===
@@ -50,6 +55,18 @@ int main()
     std::string jsonOutputFile = "resources/data/Output.json";
 
     xmlToJsonWrapper(inputFile, jsonOutputFile);
+
+    // ===== ADD YOUR VERIFICATION HERE =====
+    // This is non-intrusive - added at the end
+    cout << "\n========================================" << endl;
+    cout << "XML Verification Check" << endl;
+    cout << "========================================" << endl;
+
+    // Re-use the tokens already generated
+    XMLChecker checker(tokens, inputFile);
+    bool isValid = checker.verify();
+    cout << checker.getFixedContent();
+    // ======================================
 
     return 0;
 }
