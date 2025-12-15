@@ -1,6 +1,10 @@
 <note>
     <to>Tove</to>
-    <from>Jani</from>
+    <from>
+    Jani is stupid
+    Medhat is cool
+    </from>
     <heading reminder="yes">Reminder</heading>
-    <body>Don't forget me this weekend!</body>
+    <body>Don't forget me this weekend!
+    </body>
 </note>

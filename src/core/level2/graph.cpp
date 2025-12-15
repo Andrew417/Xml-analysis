@@ -1,0 +1,181 @@
+#include <iostream>
+#include "graph.h"
+
+// Default constructor from an integer for max number of vertices
+Graph::Graph(int maxVertices)
+{
+    this->maxVertices = maxVertices;
+    currentVertices = 0;
+    vertices = new UserNode[maxVertices];
+    marks = new bool[maxVertices]{0};
+
+    // Create a 2D dynamic array
+    edges = new int *[maxVertices];
+    for (int i = 0; i < maxVertices; i++)
+        edges[i] = new int[maxVertices];
+}
+// Constructor from a given UserNode vector
+// Creates a full graph with its connections
+Graph::Graph(std::vector<UserNode> &myVector)
+{
+    vertices = myVector;
+    maxVertices = myVector->size();
+    currentVertices = 0;
+    marks = new bool[maxVertices]{0};
+
+    // Create a 2D dynamic array
+    edges = new int *[maxVertices];
+    for (int i = 0; i < maxVertices; i++)
+        edges[i] = new int[maxVertices];
+
+    extractVertices();
+    extractUsers();
+}
+// Deconstructor
+Graph::~Graph()
+{
+    makeEmpty();
+    delete[] vertices;
+    delete[] marks;
+
+    for (int i = 0; i < maxVertices; i++)
+        delete[] edges[i];
+
+    delete[] edges;
+}
+//========================================================
+
+// === Methods ===
+
+// Extract vertices from the vertices vector
+void Graph::extractVertices()
+{   //O(n)
+    for (UserNode u : vertices)
+        addVertex(u);
+}
+// Extract connections from the vertices vector
+void Graph::extractEdges()
+{   // O(n^2)
+    for (UserNode u : vertices)
+    {
+        for (int id : u.followers)
+            addEdge(u, vertices[id-1]);
+    }
+}
+
+// Empty the graph
+void Graph::makeEmpty()
+{
+    if (isEmpty())
+        return;
+
+    clearMarks();
+    for (int i = 0; i < maxVertices; i++)
+    {
+        for (int j = 0; j < maxVertices; j++)
+            edges[i][j] = NULL_EDGE;
+    }
+
+    currentVertices = 0;
+}
+// Checks if the graph is empty
+bool Graph::isEmpty() const
+{
+    return currentVertices == 0;
+}
+// Checks if the graph is empty
+bool Graph::isFull() const
+{
+    return currentVertices == maxVertices;
+}
+
+// === Expandsion ===
+
+// Add a vertex to the graph
+void Graph::addVertex(UserNode v)
+{
+    // Edge Case
+    if (isFull())
+        return;
+
+    // Add vertix to list of vertices
+    vertices[currentVertices] = v;
+    currentVertices++;
+
+    // Initialize all edges to zero
+    int newIndex = currentVertices - 1;
+    for (int index = 0; index < maxVertices; index++)
+    {
+        edges[newIndex][index] = NULL_EDGE; // Row
+        edges[index][newIndex] = NULL_EDGE; // Column
+    }
+}
+// Add a connection between two vertices
+void Graph::addEdge(UserNode startVertex, UserNode endVertex)
+{
+    int startIndex = findIndex(startVertex);
+    int endIndex = findIndex(endVertex);
+
+    if (startIndex == -1 || endIndex == -1)
+        return;
+
+    edges[startIndex][endIndex] = 1;
+    // For Undirected Graph
+    // edges[endIndex][startIndex] = weight;
+}
+
+// Simple array searching, O(n)
+int Graph::findIndex(UserNode v) const
+{
+    for (int i = 0; i < currentVertices; i++)
+    {
+        if (vertices[i] == v)
+            return i;
+    }
+    return -1;
+}
+
+// === Traversal ===
+
+// This method explores the node to find its neighbours
+void Graph::getToVertices(UserNode v, std::queue<UserNode> &q)
+{
+    int vertexIndex = findIndex(v);
+    if (vertexIndex == -1)
+        return;
+
+    for (int i = 0; i < currentVertices; i++)
+    {
+        if (edges[vertexIndex][i] != NULL_EDGE)
+            q.push(vertices[i]);
+    }
+}
+
+// === Marking ===
+
+// Reset all the markings
+void Graph::clearMarks()
+{
+    for (int i = 0; i < maxVertices; i++)
+        marks[i] = false;
+}
+// Mark a vertex as visited
+void Graph::markVertex(UserNode v)
+{
+    if (isMarked(v))
+        return;
+
+    int i = findIndex(v);
+    if (i == -1)
+        return;
+    marks[i] = true;
+}
+// Checks if a vertex is marked
+bool Graph::isMarked(UserNode v) const
+{
+    int i = findIndex(v);
+    if (i == -1)
+        return false;
+
+    return marks[i];
+}

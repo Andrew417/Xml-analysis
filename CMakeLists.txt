@@ -43,6 +43,8 @@ set(CORE_SOURCES
     src/core/level2/post_search.h
 
     test/TokenizerTest/test_tokenizer.cpp
+    test/test_tree.cpp
+    test/test_tree.h
 )
 
 # Console application sources
