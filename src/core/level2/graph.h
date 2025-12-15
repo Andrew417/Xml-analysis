@@ -1,29 +1,5 @@
 #include <bits/stdc++.h>
-
-// A <follower> means that this user follows the follower
-
-struct Post
-{
-    int id;             // unique post id
-    std::string topic;
-    std::string body;   // the post text
-};
-
-class UserNode
-{
-private:
-    int id;                         // id of current user
-    std::string name;               // name of current user
-    std::vector<int> followers;     // List of this users followings
-    std::vector<Post> posts;        // Posts by this user
-
-public:
-    UserNode(int id, int name, std::vector<int> followers, std::vector<Post> posts);
-
-    bool operator==(const UserNode& other) const;
-
-    std::vector<int> getFollowers();
-};
+#include "UserNode.hpp"
 
 //=== Unweighted Directed Graph Implementation (Adjacency Matrix) ===
 // To Do: Check if each user knows his own followers
