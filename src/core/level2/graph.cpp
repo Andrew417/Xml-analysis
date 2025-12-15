@@ -1,6 +1,21 @@
 #include <iostream>
 #include "graph.h"
 
+// === UserNode Class ===
+UserNode::UserNode(int id, int name, std::vector<int> followers, std::vector<Post> posts){
+    this-> id = id;
+    this->name = name;
+
+    // Find a way to initialize the two vectors
+    // This depends on your implementation of the extraction function
+}
+
+bool UserNode::operator==(const UserNode& other) const {
+    return (id == other.id);
+}
+
+
+
 // Default constructor from an integer for max number of vertices
 Graph::Graph(int maxVertices)
 {

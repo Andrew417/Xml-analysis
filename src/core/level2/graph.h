@@ -9,12 +9,19 @@ struct Post
     std::string body;   // the post text
 };
 
-struct UserNode
+class UserNode
 {
+private:
     int id;                         // id of current user
     std::string name;               // name of current user
     std::vector<int> followers;     // List of this users followings
     std::vector<Post> posts;        // Posts by this user
+
+public:
+    UserNode(int id, int name, std::vector<int> followers, std::vector<Post> posts);
+
+    bool operator==(const UserNode& other) const;
+
 };
 
 //=== Unweighted Directed Graph Implementation (Adjacency Matrix) ===
@@ -27,7 +34,7 @@ private:
     int maxVertices;                    // Max number of vertices
     int **followerMatrix;               // Adjacency Matrix
     bool *marks;                        // Bool to check whether this node was visited
-    std::vector<UserNode> vertices;     // Vector with vertex names
+    std::vector<UserNode> *vertices;     // Vector with vertex names
 
     // Extract vertices from the vertices vector
     void extractVertices();
