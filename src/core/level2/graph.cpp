@@ -14,6 +14,9 @@ bool UserNode::operator==(const UserNode& other) const {
     return (id == other.id);
 }
 
+std::vector<int> UserNode::getFollowers(){
+    return followers;
+}
 
 
 // Default constructor from an integer for max number of vertices
@@ -21,7 +24,8 @@ Graph::Graph(int maxVertices)
 {
     this->maxVertices = maxVertices;
     currentVertices = 0;
-    vertices = new UserNode[maxVertices];
+    //vertices = new UserNode[maxVertices];
+    vertices.reserve(maxVertices);
     marks = new bool[maxVertices]{0};
 
     // Create a 2D dynamic array
@@ -31,10 +35,10 @@ Graph::Graph(int maxVertices)
 }
 // Constructor from a given UserNode vector
 // Creates a full graph with its connections
-Graph::Graph(std::vector<UserNode> *myVector)
+Graph::Graph(std::vector<UserNode> &myVector)
 {
     vertices = myVector;
-    maxVertices = myVector->size();
+    maxVertices = myVector.size();
     currentVertices = 0;
     marks = new bool[maxVertices]{0};
 
@@ -66,7 +70,7 @@ Graph::~Graph()
 // Extract vertices from the vertices vector
 void Graph::extractVertices()
 {   //O(n)
-    for (UserNode u : vertices)
+    for (UserNode& u : vertices)
         addVertex(u);
 }
 // Extract connections from the vertices vector
@@ -74,7 +78,7 @@ void Graph::extractfollowerMatrix()
 {   // O(n^2)
     for (UserNode u : vertices)
     {
-        for (int id : u.followers)
+        for (int id : u.getFollowers())
             addEdge(u, vertices[id-1]);
     }
 }
@@ -141,7 +145,7 @@ void Graph::addEdge(UserNode startVertex, UserNode endVertex)
 }
 
 // Simple array searching, O(n)
-int Graph::findIndex(UserNode v) const
+int Graph::findIndex(UserNode &v) const
 {
     for (int i = 0; i < currentVertices; i++)
     {

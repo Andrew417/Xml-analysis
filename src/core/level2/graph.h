@@ -22,6 +22,7 @@ public:
 
     bool operator==(const UserNode& other) const;
 
+    std::vector<int> getFollowers();
 };
 
 //=== Unweighted Directed Graph Implementation (Adjacency Matrix) ===
@@ -34,7 +35,7 @@ private:
     int maxVertices;                    // Max number of vertices
     int **followerMatrix;               // Adjacency Matrix
     bool *marks;                        // Bool to check whether this node was visited
-    std::vector<UserNode> *vertices;     // Vector with vertex names
+    std::vector<UserNode> vertices;     // Vector with vertex names
 
     // Extract vertices from the vertices vector
     void extractVertices();
@@ -44,8 +45,8 @@ private:
 public:
     //=== Constructors ===
     Graph(int maxVertices);
-    Graph(std::vector<UserNode> *myVector);
-    ~Graph(); // Deconstructor
+    Graph(std::vector<UserNode> &myVector);
+    //~Graph(); // Deconstructor
 
     // === Methods ===
 
@@ -65,7 +66,7 @@ public:
     void addEdge(UserNode startVertex, UserNode endVertex);
 
     // Simple array searching, O(n)
-    int findIndex(UserNode v) const;
+    int findIndex(UserNode &v) const;
 
     // === For Traversal ===
 

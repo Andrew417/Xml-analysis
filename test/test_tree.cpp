@@ -17,10 +17,10 @@ void dfsPrint(NodeClass *node, int indent = 0)
 
     // Print tag and attributes
     cout << "<" << node->getTag();
-    for (auto &attr : node->getAttributes())
+    /*for (auto &attr : node->getAttributes())
     {
         cout << " " << attr.first << "=\"" << attr.second << "\"";
-    }
+    }*/
     cout << ">";
 
     // Print text if exists
