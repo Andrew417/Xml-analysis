@@ -10,13 +10,13 @@ Graph::Graph(int maxVertices)
     marks = new bool[maxVertices]{0};
 
     // Create a 2D dynamic array
-    edges = new int *[maxVertices];
+    followerMatrix = new int *[maxVertices];
     for (int i = 0; i < maxVertices; i++)
-        edges[i] = new int[maxVertices];
+        followerMatrix[i] = new int[maxVertices];
 }
 // Constructor from a given UserNode vector
 // Creates a full graph with its connections
-Graph::Graph(std::vector<UserNode> &myVector)
+Graph::Graph(std::vector<UserNode> *myVector)
 {
     vertices = myVector;
     maxVertices = myVector->size();
@@ -24,14 +24,14 @@ Graph::Graph(std::vector<UserNode> &myVector)
     marks = new bool[maxVertices]{0};
 
     // Create a 2D dynamic array
-    edges = new int *[maxVertices];
+    followerMatrix = new int *[maxVertices];
     for (int i = 0; i < maxVertices; i++)
-        edges[i] = new int[maxVertices];
+        followerMatrix[i] = new int[maxVertices];
 
     extractVertices();
-    extractUsers();
 }
 // Deconstructor
+/*
 Graph::~Graph()
 {
     makeEmpty();
@@ -39,10 +39,11 @@ Graph::~Graph()
     delete[] marks;
 
     for (int i = 0; i < maxVertices; i++)
-        delete[] edges[i];
+        delete[] followerMatrix[i];
 
-    delete[] edges;
+    delete[] followerMatrix;
 }
+    */
 //========================================================
 
 // === Methods ===
@@ -54,7 +55,7 @@ void Graph::extractVertices()
         addVertex(u);
 }
 // Extract connections from the vertices vector
-void Graph::extractEdges()
+void Graph::extractfollowerMatrix()
 {   // O(n^2)
     for (UserNode u : vertices)
     {
@@ -73,7 +74,7 @@ void Graph::makeEmpty()
     for (int i = 0; i < maxVertices; i++)
     {
         for (int j = 0; j < maxVertices; j++)
-            edges[i][j] = NULL_EDGE;
+            followerMatrix[i][j] = NULL_EDGE;
     }
 
     currentVertices = 0;
@@ -102,12 +103,12 @@ void Graph::addVertex(UserNode v)
     vertices[currentVertices] = v;
     currentVertices++;
 
-    // Initialize all edges to zero
+    // Initialize all followerMatrix to zero
     int newIndex = currentVertices - 1;
     for (int index = 0; index < maxVertices; index++)
     {
-        edges[newIndex][index] = NULL_EDGE; // Row
-        edges[index][newIndex] = NULL_EDGE; // Column
+        followerMatrix[newIndex][index] = NULL_EDGE; // Row
+        followerMatrix[index][newIndex] = NULL_EDGE; // Column
     }
 }
 // Add a connection between two vertices
@@ -119,9 +120,9 @@ void Graph::addEdge(UserNode startVertex, UserNode endVertex)
     if (startIndex == -1 || endIndex == -1)
         return;
 
-    edges[startIndex][endIndex] = 1;
+    followerMatrix[startIndex][endIndex] = 1;
     // For Undirected Graph
-    // edges[endIndex][startIndex] = weight;
+    // followerMatrix[endIndex][startIndex] = weight;
 }
 
 // Simple array searching, O(n)
@@ -146,7 +147,7 @@ void Graph::getToVertices(UserNode v, std::queue<UserNode> &q)
 
     for (int i = 0; i < currentVertices; i++)
     {
-        if (edges[vertexIndex][i] != NULL_EDGE)
+        if (followerMatrix[vertexIndex][i] != NULL_EDGE)
             q.push(vertices[i]);
     }
 }

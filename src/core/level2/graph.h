@@ -7,7 +7,7 @@ struct Post
     int id;             // unique post id
     std::string topic;
     std::string body;   // the post text
-}
+};
 
 struct UserNode
 {
@@ -32,12 +32,12 @@ private:
     // Extract vertices from the vertices vector
     void extractVertices();
     // Extract connections from the vertices vector 
-    void extractEdges();
+    void extractfollowerMatrix();
 
 public:
     //=== Constructors ===
     Graph(int maxVertices);
-    Graph(std::vector<UserNode> &myVector);
+    Graph(std::vector<UserNode> *myVector);
     ~Graph(); // Deconstructor
 
     // === Methods ===
@@ -79,7 +79,7 @@ public:
     // === Project Specific ===
 
     // Return a list of posts by searching for a word or a topic
-    vector<Post> postSearch(string word);
+    std::vector<Post> postSearch(std::string word);
 
 };
 
