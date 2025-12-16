@@ -106,7 +106,7 @@ bool Graph::isEmpty() const
 // Checks if the graph is empty
 bool Graph::isFull() const
 {
-    return currentVertices == maxVertices;
+    return currentVertices >= maxVertices;
 }
 
 //=== Vertex Operations ===

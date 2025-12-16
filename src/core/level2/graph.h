@@ -10,10 +10,10 @@ class Graph
 {
 private:
     const int NULL_EDGE = 0;
-    int currentVertices;                
-    int maxVertices;                    // Max number of vertices
+    int currentVertices;                 // Current number of users
+    int maxVertices;                     // Max number of users(vertices)
     int **adjacencyMatrix;               // Adjacency Matrix
-    bool *marks;                        // Bool to check whether this node was visited
+    bool *marks;                         // Bool to check whether this node was visited
     std::vector<UserNode*> vertices;     // Vector with vertex names
 
     /*
@@ -47,6 +47,8 @@ public:
     // === Graph Analysis ===
     std::vector<UserNode*> getFollowers(UserNode* user) const;  // Who follows this user
     std::vector<UserNode*> getFollowing(UserNode* user) const;  // Who this user follows
+    std::vector<UserNode*> suggestFriends(UserNode* user, int depth = 2);   // Friend suggestions
+    std::vector<UserNode*> getMutualFollowers(UserNode* user1, UserNode* user2); // Mutual followers
     int getInDegree(UserNode* user) const;  // Number of followers
     int getOutDegree(UserNode* user) const; // Number of people user follows
 
@@ -64,8 +66,6 @@ public:
     // === Project Specific ===
     std::vector<Post> searchPostsByKeyword(const std::string& keyword);     // Search all posts
     std::vector<Post> searchPostsByTopic(const std::string& topic);         // Search by topic
-    std::vector<UserNode*> suggestFriends(UserNode* user, int depth = 2);   // Friend suggestions
-    std::vector<UserNode*> getMutualFollowers(UserNode* user1, UserNode* user2); // Mutual followers
     void printGraph() const;            // Print graph structure
 
     // === Utility ===
