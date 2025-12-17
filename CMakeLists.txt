@@ -41,6 +41,11 @@ set(CORE_SOURCES
     src/core/level2/graph.h
     src/core/level2/network_analysis.h
     src/core/level2/post_search.h
+    src/core/level2/UserNode.hpp
+    src/core/level2/UserNode.cpp
+    src/core/level2/xml_extractor.hpp
+    src/core/level2/xml_extractor.cpp
+
 
     test/TokenizerTest/test_tokenizer.cpp
     test/test_tree.cpp

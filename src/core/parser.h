@@ -1,3 +1,6 @@
+#ifndef PARSER_H 
+#define PARSER_H
+
 #include <iostream>
 #include <vector>
 #include <string>
@@ -50,3 +53,5 @@ public:
     NodeClass * parseElement();  // parsing single xml element
     void deleteTree(NodeClass * node);
 };
+
+#endif

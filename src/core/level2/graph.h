@@ -1,21 +1,8 @@
+#ifndef GRAPH_H
+#define GRAPH_H
+
 #include <bits/stdc++.h>
-
-// A <follower> means that this user follows the follower
-
-struct Post
-{
-    int id;             // unique post id
-    std::string topic;
-    std::string body;   // the post text
-}
-
-struct UserNode
-{
-    int id;                         // id of current user
-    std::string name;               // name of current user
-    std::vector<int> followers;     // List of this users followings
-    std::vector<Post> posts;        // Posts by this user
-};
+#include "UserNode.hpp"
 
 //=== Unweighted Directed Graph Implementation (Adjacency Matrix) ===
 // To Do: Check if each user knows his own followers
@@ -23,64 +10,69 @@ class Graph
 {
 private:
     const int NULL_EDGE = 0;
-    int currentVertices;                
-    int maxVertices;                    // Max number of vertices
-    int **followerMatrix;               // Adjacency Matrix
-    bool *marks;                        // Bool to check whether this node was visited
-    std::vector<UserNode> vertices;     // Vector with vertex names
+    int currentVertices;                 // Current number of users
+    int maxVertices;                     // Max number of users(vertices)
+    int **adjacencyMatrix;               // Adjacency Matrix
+    bool *marks;                         // Bool to check whether this node was visited
+    std::vector<UserNode*> vertices;     // Vector with vertex names
 
+    /*
     // Extract vertices from the vertices vector
     void extractVertices();
     // Extract connections from the vertices vector 
-    void extractEdges();
+    void extractfollowerMatrix();
+    */
 
 public:
     //=== Constructors ===
     Graph(int maxVertices);
-    Graph(std::vector<UserNode> &myVector);
-    ~Graph(); // Deconstructor
+    Graph(std::vector<UserNode*> &myVector);
+    //~Graph(); // Deconstructor
 
     // === Methods ===
+    void makeEmpty();       // Empty the graph
+    bool isEmpty() const;   // Checks if the graph is empty
+    bool isFull() const;    // Checks if the graph is empty
 
-    // Empty the graph
-    void makeEmpty();
-    // Checks if the graph is empty
-    bool isEmpty() const;
-    // Checks if the graph is empty
-    bool isFull() const;
+    // === Vertex Operations ===
+    void addVertex(UserNode* v);        // Add a vertex to the graph
+    int findIndex(UserNode* v) const;   // Find index of vertex (Simple array searching), O(n)
+    UserNode* getVertexById(int id) const; // Get vertex by user ID
 
-    // === Expansion ===
+    // === Edge Operations ===
+    void addEdge(UserNode* startVertex, UserNode* endVertex);  // Add directed edge
+    void buildFromUserFollowing();      // Build graph from user following lists
+    bool hasEdge(UserNode* from, UserNode* to) const;          // Check if edge exists
 
-    // Add a vertex to the graph
-    void addVertex(UserNode v);
-
-    // Add a connection between two vertices
-    void addEdge(UserNode startVertex, UserNode endVertex);
-
-    // Simple array searching, O(n)
-    int findIndex(UserNode v) const;
+    // === Graph Analysis ===
+    std::vector<UserNode*> getFollowers(UserNode* user) const;  // Who follows this user
+    std::vector<UserNode*> getFollowing(UserNode* user) const;  // Who this user follows
+    std::vector<UserNode*> suggestFriends(UserNode* user, int depth = 2);   // Friend suggestions
+    std::vector<UserNode*> getMutualFollowers(UserNode* user1, UserNode* user2); // Mutual followers
+    int getInDegree(UserNode* user) const;  // Number of followers
+    int getOutDegree(UserNode* user) const; // Number of people user follows
 
     // === For Traversal ===
-
-    // This method explores the node to find its neighbours
-    void getToVertices(UserNode v, std::queue<UserNode> &q);
+    void getAdjacentVertices(UserNode* v, std::queue<UserNode*> &q); // Get neighbors
+    std::vector<UserNode*> BFS(UserNode* start);  // Breadth First Search
+    std::vector<UserNode*> DFS(UserNode* start);  // Depth First Search
 
     // === Marking ===
-
-    // Reset all the markings
-    void clearMarks();
-
-    // Mark a vertex as visited
-    void markVertex(UserNode v);
-
-    // Checks if a vertex is marked
-    bool isMarked(UserNode v) const;
+    void clearMarks();                  // Reset all markings
+    void markVertex(UserNode* v);       // Mark a vertex as visited
+    bool isMarked(UserNode* v) const;   // Check if a vertex is marked
+ 
 
     // === Project Specific ===
+    std::vector<Post> searchPostsByKeyword(const std::string& keyword);     // Search all posts
+    std::vector<Post> searchPostsByTopic(const std::string& topic);         // Search by topic
+    void printGraph() const;            // Print graph structure
 
-    // Return a list of posts by searching for a word or a topic
-    vector<Post> postSearch(string word);
+    // === Utility ===
+    int getNumVertices() const { return currentVertices; }
+    std::vector<UserNode*> getAllUsers() const { return vertices; }
 
 };
 
 // === Code for creating a graph from the tree ===
+#endif
