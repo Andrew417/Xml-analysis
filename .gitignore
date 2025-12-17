@@ -83,3 +83,5 @@ launch.json
 .uic/
 /build*/
 .vscode/launch.json
+
+*.json
