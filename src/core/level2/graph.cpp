@@ -1,5 +1,6 @@
 #include <iostream>
 #include "graph.h"
+using namespace std;
 
 // Default constructor from an integer for max number of vertices
 Graph::Graph(int maxVertices)
@@ -21,7 +22,7 @@ Graph::Graph(int maxVertices)
 
 // Constructor from a given UserNode vector
 // Creates a full graph with its connections
-Graph::Graph(std::vector<UserNode *> &myVector)
+Graph::Graph(vector<UserNode *> &myVector)
 {
     vertices = myVector;
     maxVertices = myVector.size();
@@ -92,7 +93,7 @@ void Graph::addVertex(UserNode *v)
 {
     if (isFull())
     {
-        std::cout << "Graph is full, cannot add more vertices." << std::endl;
+        cout << "Graph is full, cannot add more vertices." << endl;
         return;
     }
 
@@ -130,7 +131,7 @@ void Graph::addEdge(UserNode *startVertex, UserNode *endVertex)
 
     if (startIndex == -1 || endIndex == -1)
     {
-        std::cout << "Cannot add edge: vertex not found." << std::endl;
+        cout << "Cannot add edge: vertex not found." << endl;
         return;
     }
 
@@ -146,7 +147,7 @@ void Graph::buildFromUserFollowing()
     for (int i = 0; i < currentVertices; i++)
     {
         UserNode *user = vertices[i];
-        std::vector<int> followers = user->getFollowers();
+        vector<int> followers = user->getFollowers();
 
         // If user A has user B as a follower, then B follows A
         // So we need to add edge from B to A
@@ -162,7 +163,7 @@ void Graph::buildFromUserFollowing()
         }
 
         // Also check if there are explicit following relationships
-        std::vector<int> following = user->getFollowing();
+        vector<int> following = user->getFollowing();
         for (int followId : following)
         {
             UserNode *followedUser = getVertexById(followId);
@@ -190,9 +191,9 @@ bool Graph::hasEdge(UserNode *from, UserNode *to) const
 
 //=== Graph Analysis ===
 
-std::vector<UserNode *> Graph::getFollowers(UserNode *user) const
+vector<UserNode *> Graph::getFollowers(UserNode *user) const
 {
-    std::vector<UserNode *> followers;
+    vector<UserNode *> followers;
     int userIndex = findIndex(user);
 
     if (userIndex == -1)
@@ -208,9 +209,9 @@ std::vector<UserNode *> Graph::getFollowers(UserNode *user) const
     return followers;
 }
 
-std::vector<UserNode *> Graph::getFollowing(UserNode *user) const
+vector<UserNode *> Graph::getFollowing(UserNode *user) const
 {
-    std::vector<UserNode *> following;
+    vector<UserNode *> following;
     int userIndex = findIndex(user);
 
     if (userIndex == -1)
@@ -239,7 +240,7 @@ int Graph::getOutDegree(UserNode *user) const
 
 //=== Traversal ===
 
-void Graph::getAdjacentVertices(UserNode *v, std::queue<UserNode *> &q)
+void Graph::getAdjacentVertices(UserNode *v, queue<UserNode *> &q)
 {
     int vertexIndex = findIndex(v);
     if (vertexIndex == -1)
@@ -252,14 +253,14 @@ void Graph::getAdjacentVertices(UserNode *v, std::queue<UserNode *> &q)
     }
 }
 
-std::vector<UserNode *> Graph::BFS(UserNode *start)
+vector<UserNode *> Graph::BFS(UserNode *start)
 {
     if (!start)
         return {};
 
     clearMarks();
-    std::vector<UserNode *> result;
-    std::queue<UserNode *> q;
+    vector<UserNode *> result;
+    queue<UserNode *> q;
 
     q.push(start);
     markVertex(start);
@@ -270,7 +271,7 @@ std::vector<UserNode *> Graph::BFS(UserNode *start)
         q.pop();
         result.push_back(current);
 
-        std::queue<UserNode *> neighbors;
+        queue<UserNode *> neighbors;
         getAdjacentVertices(current, neighbors);
 
         while (!neighbors.empty())
@@ -317,9 +318,9 @@ bool Graph::isMarked(UserNode *v) const
     return marks[index];
 }
 
-std::vector<Post> Graph::searchPostsByKeyword(const std::string &keyword)
+vector<Post> Graph::searchPostsByKeyword(const string &keyword)
 {
-    std::vector<Post> results;
+    vector<Post> results;
     clearMarks(); // reset all visit marks in the graph to ensure we traverse all components
 
     for (int i = 0; i < currentVertices; i++) // loop through all vertices (users) to handle potentially disconnected graph components
@@ -327,13 +328,13 @@ std::vector<Post> Graph::searchPostsByKeyword(const std::string &keyword)
         if (isMarked(vertices[i])) // check if this user hasn't been visited yet, if not start new BFS
             continue;
 
-        std::vector<UserNode *> component = BFS(vertices[i]);
+        vector<UserNode *> component = BFS(vertices[i]);
         for (UserNode *user : component) // iterate over each user in the BFS-traversed component
         {
-            std::vector<Post> userPosts = user->getPosts();
+            vector<Post> userPosts = user->getPosts();
             for (const Post &post : userPosts) // loop through each post of the user
             {
-                if (post.body.find(keyword) != std::string::npos)
+                if (post.body.find(keyword) != string::npos)
                     results.push_back(post);
             }
         }
@@ -342,9 +343,9 @@ std::vector<Post> Graph::searchPostsByKeyword(const std::string &keyword)
     return results; // Return the collected list of matching posts
 }
 
-std::vector<Post> Graph::searchPostsByTopic(const std::string &topic)
+vector<Post> Graph::searchPostsByTopic(const string &topic)
 {
-    std::vector<Post> results;
+    vector<Post> results;
     clearMarks(); // reset all visit marks in the graph to ensure we traverse all components
 
     for (int i = 0; i < currentVertices; i++) // loop through all vertices (users) to handle potentially disconnected graph components
@@ -352,10 +353,10 @@ std::vector<Post> Graph::searchPostsByTopic(const std::string &topic)
         if (isMarked(vertices[i])) // check if this user hasn't been visited yet, if not start new BFS
             continue;
 
-        std::vector<UserNode *> component = BFS(vertices[i]);
+        vector<UserNode *> component = BFS(vertices[i]);
         for (UserNode *user : component) // iterate over each user in the BFS-traversed component
         {
-            std::vector<Post> userPosts = user->getPosts();
+            vector<Post> userPosts = user->getPosts();
             for (const Post &post : userPosts) // loop through each post of the user
             {
                 if (post.topic == topic)
@@ -367,14 +368,14 @@ std::vector<Post> Graph::searchPostsByTopic(const std::string &topic)
     return results; // Return the collected list of matching posts
 }
 
-std::vector<UserNode *> Graph::suggestFriends(UserNode *user, int depth)
+vector<UserNode *> Graph::suggestFriends(UserNode *user, int depth)
 {
-    std::vector<UserNode *> suggestions;
+    vector<UserNode *> suggestions;
     if (!user)
         return suggestions;
 
     clearMarks();
-    std::queue<std::pair<UserNode *, int>> q; // pair<node, distance>
+    queue<pair<UserNode *, int>> q; // pair<node, distance>
 
     q.push({user, 0});
     markVertex(user);
@@ -393,7 +394,7 @@ std::vector<UserNode *> Graph::suggestFriends(UserNode *user, int depth)
 
         if (dist < depth)
         {
-            std::vector<UserNode *> following = getFollowing(current);
+            vector<UserNode *> following = getFollowing(current);
             for (UserNode *neighbor : following)
             {
                 if (isMarked(neighbor))
@@ -408,11 +409,11 @@ std::vector<UserNode *> Graph::suggestFriends(UserNode *user, int depth)
     return suggestions;
 }
 
-std::vector<UserNode *> Graph::getMutualFollowers(UserNode *user1, UserNode *user2)
+vector<UserNode *> Graph::getMutualFollowers(UserNode *user1, UserNode *user2)
 {
-    std::vector<UserNode *> mutual;
-    std::vector<UserNode *> followers1 = getFollowers(user1);
-    std::vector<UserNode *> followers2 = getFollowers(user2);
+    vector<UserNode *> mutual;
+    vector<UserNode *> followers1 = getFollowers(user1);
+    vector<UserNode *> followers2 = getFollowers(user2);
 
     for (UserNode *f1 : followers1)
     {
@@ -431,40 +432,40 @@ std::vector<UserNode *> Graph::getMutualFollowers(UserNode *user1, UserNode *use
 
 void Graph::printGraph() const
 {
-    std::cout << "Graph Representation:" << std::endl;
-    std::cout << "Number of users: " << currentVertices << std::endl;
-    std::cout << std::endl;
+    cout << "Graph Representation:" << endl;
+    cout << "Number of users: " << currentVertices << endl;
+    cout << endl;
 
     // Print adjacency matrix
-    std::cout << "Adjacency Matrix:" << std::endl;
-    std::cout << "    ";
+    cout << "Adjacency Matrix:" << endl;
+    cout << "    ";
     for (int i = 0; i < currentVertices; i++)
-        std::cout << vertices[i]->getId() << " ";
+        cout << vertices[i]->getId() << " ";
     
-    std::cout << std::endl;
+    cout << endl;
 
     for (int i = 0; i < currentVertices; i++)
     {
-        std::cout << vertices[i]->getId() << " | ";
+        cout << vertices[i]->getId() << " | ";
         for (int j = 0; j < currentVertices; j++)
-            std::cout << adjacencyMatrix[i][j] << " ";
+            cout << adjacencyMatrix[i][j] << " ";
 
-        std::cout << std::endl;
+        cout << endl;
     }
-    std::cout << std::endl;
+    cout << endl;
 
     // Print user relationships
-    std::cout << "User Relationships:" << std::endl;
+    cout << "User Relationships:" << endl;
     for (UserNode *user : vertices)
     {
-        std::cout << "User " << user->getId() << " (" << user->getName()
+        cout << "User " << user->getId() << " (" << user->getName()
                   << ") follows: ";
         
-        std::vector<UserNode *> following = getFollowing(user);
+        vector<UserNode *> following = getFollowing(user);
 
         for (UserNode *followed : following)
-            std::cout << followed->getId() << " ";
+            cout << followed->getId() << " ";
         
-        std::cout << std::endl;
+        cout << endl;
     }
 }
