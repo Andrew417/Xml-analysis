@@ -27,7 +27,7 @@ Graph::Graph(std::vector<UserNode*> &myVector)
 {
     vertices = myVector;
     maxVertices = myVector.size();
-    currentVertices = 0;
+    currentVertices = myVector.size();
     marks = new bool[maxVertices]{false};
 
     // Create a 2D dynamic array
@@ -162,7 +162,46 @@ void Graph::addEdge(UserNode* startVertex, UserNode* endVertex)
 }
 
 // Build graph from user following lists
-void Graph::buildFromUserFollowing()
+
+// In graph.cpp, update buildFromUserFollowing():
+
+// Build graph from user relationships (inferred from followers)
+void Graph::buildFromUserFollowing() {
+    // For each user, add edges based on follower relationships
+    for (int i = 0; i < currentVertices; i++) {
+        UserNode* user = vertices[i];
+        std::vector<int> followers = user->getFollowers();
+        
+        // If user A has user B as a follower, then B follows A
+        // So we need to add edge from B to A
+        for (int followerId : followers) {
+            UserNode* follower = getVertexById(followerId);
+            if (follower) {
+                int followerIndex = findIndex(follower);
+                if (followerIndex != -1) {
+                    // Edge: follower -> user (follower follows user)
+                    adjacencyMatrix[followerIndex][i] = 1;
+                }
+            }
+        }
+        
+        // Also check if there are explicit following relationships
+        std::vector<int> following = user->getFollowing();
+        for (int followId : following) {
+            UserNode* followedUser = getVertexById(followId);
+            if (followedUser) {
+                int j = findIndex(followedUser);
+                if (j != -1) {
+                    adjacencyMatrix[i][j] = 1;
+                }
+            }
+        }
+    }
+}
+
+
+
+/*void Graph::buildFromUserFollowing()
 {
     // For each user, add edges to users they follow
     for (int i = 0; i < currentVertices; i++) {
@@ -179,7 +218,7 @@ void Graph::buildFromUserFollowing()
             }
         }
     }
-}
+}*/
 
 // Check if edge exists
 bool Graph::hasEdge(UserNode* from, UserNode* to) const
