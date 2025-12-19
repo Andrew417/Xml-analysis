@@ -4,7 +4,6 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include "post_search.h"
 
 // All the details of any post
 // Is temporary here until Mark finishes the post search
