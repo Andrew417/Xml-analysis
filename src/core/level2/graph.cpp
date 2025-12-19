@@ -322,26 +322,56 @@ bool Graph::isMarked(UserNode* v) const
 std::vector<Post> Graph::searchPostsByKeyword(const std::string& keyword)
 {
     std::vector<Post> results;
+    clearMarks();  // reset all visit marks in the graph to ensure we traverse all components
     
-    for (UserNode* user : vertices) {
-        std::vector<Post> userResults = user->searchPostsByKeyword(keyword);
-        results.insert(results.end(), userResults.begin(), userResults.end());
+    for(int i=0; i<currentVertices; i++)  // loop through all vertices (users) to handle potentially disconnected graph components
+    {
+        if(!isMarked(vertices[i]))  // check if this user hasn't been visited yet, if not start new BFS
+        {
+            std::vector<UserNode *> component = BFS(vertices[i]);
+            for(UserNode * user : component)  // iterate over each user in the BFS-traversed component
+            {
+                std::vector<Post> userPosts = user->getPosts();
+                for(const Post& post : userPosts)  // loop through each post of the user
+                {
+                    if(post.body.find(keyword) != std::string::npos)
+                    {
+                        results.push_back(post);
+                    }
+                }
+            }
+        }
     }
     
-    return results;
+    return results;  // Return the collected list of matching posts
 }
 
 
 std::vector<Post> Graph::searchPostsByTopic(const std::string& topic)
 {
     std::vector<Post> results;
+    clearMarks();  // reset all visit marks in the graph to ensure we traverse all components
     
-    for (UserNode* user : vertices) {
-        std::vector<Post> userResults = user->searchPostsByTopic(topic);
-        results.insert(results.end(), userResults.begin(), userResults.end());
+    for(int i=0; i<currentVertices; i++)  // loop through all vertices (users) to handle potentially disconnected graph components
+    {
+        if(!isMarked(vertices[i]))  // check if this user hasn't been visited yet, if not start new BFS
+        {
+            std::vector<UserNode *> component = BFS(vertices[i]);
+            for(UserNode * user : component)  // iterate over each user in the BFS-traversed component
+            {
+                std::vector<Post> userPosts = user->getPosts();
+                for(const Post& post : userPosts)  // loop through each post of the user
+                {
+                    if(post.topic == topic)
+                    {
+                        results.push_back(post);
+                    }
+                }
+            }
+        }
     }
     
-    return results;
+    return results;  // Return the collected list of matching posts
 }
 
 std::vector<UserNode*> Graph::suggestFriends(UserNode* user, int depth)
