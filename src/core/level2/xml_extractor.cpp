@@ -22,7 +22,7 @@ std::vector<int> splitToInt(const std::string& str) {
     return result;
 }
 
-// DFS function to extract users from XML tree
+// Extract users from XML tree - FIXED VERSION
 std::vector<UserNode*> extractUsersFromTree(NodeClass* root) {
     std::vector<UserNode*> users;
     
@@ -45,7 +45,7 @@ std::vector<UserNode*> extractUsersFromTree(NodeClass* root) {
             int userId = 0;
             std::string userName = "";
             std::vector<int> followers;
-            std::vector<int> following;
+            std::vector<int> following;  // Will be empty since XML doesn't have following
             std::vector<Post> posts;
             
             // Process user's children to extract data
@@ -59,9 +59,19 @@ std::vector<UserNode*> extractUsersFromTree(NodeClass* root) {
                     userName = child->getText();
                 }
                 else if (tag == "followers") {
-                    followers = splitToInt(child->getText());
+                    // New structure: <follower><id>X</id></follower>
+                    for (NodeClass* followerNode : child->getChildren()) {
+                        if (followerNode->getTag() == "follower") {
+                            for (NodeClass* idNode : followerNode->getChildren()) {
+                                if (idNode->getTag() == "id") {
+                                    followers.push_back(std::stoi(idNode->getText()));
+                                }
+                            }
+                        }
+                    }
                 }
                 else if (tag == "following") {
+                    // Handle following if it exists in XML
                     following = splitToInt(child->getText());
                 }
                 else if (tag == "posts") {
@@ -69,18 +79,30 @@ std::vector<UserNode*> extractUsersFromTree(NodeClass* root) {
                     for (NodeClass* postNode : child->getChildren()) {
                         if (postNode->getTag() == "post") {
                             Post post;
+                            post.id = posts.size() + 1;  // Generate ID if not in XML
                             
                             for (NodeClass* postField : postNode->getChildren()) {
                                 std::string postTag = postField->getTag();
                                 
-                                if (postTag == "id") {
+                                if (postTag == "body") {
+                                    post.body = postField->getText();
+                                }
+                                else if (postTag == "topics") {
+                                    // Extract topics
+                                    std::string topicsStr = "";
+                                    for (NodeClass* topicNode : postField->getChildren()) {
+                                        if (topicNode->getTag() == "topic") {
+                                            if (!topicsStr.empty()) topicsStr += ",";
+                                            topicsStr += topicNode->getText();
+                                        }
+                                    }
+                                    post.topic = topicsStr;
+                                }
+                                else if (postTag == "id") {
                                     post.id = std::stoi(postField->getText());
                                 }
                                 else if (postTag == "topic") {
                                     post.topic = postField->getText();
-                                }
-                                else if (postTag == "body") {
-                                    post.body = postField->getText();
                                 }
                             }
                             
@@ -89,7 +111,7 @@ std::vector<UserNode*> extractUsersFromTree(NodeClass* root) {
                     }
                 }
                 
-                // Add children to stack for further traversal (if needed)
+                // Add children to stack for further traversal
                 for (NodeClass* grandChild : child->getChildren()) {
                     nodeStack.push(grandChild);
                 }
@@ -109,7 +131,7 @@ std::vector<UserNode*> extractUsersFromTree(NodeClass* root) {
     return users;
 }
 
-// Alternative recursive DFS implementation
+// Alternative recursive DFS implementation - FIXED VERSION
 void extractUsersDFS(NodeClass* node, std::vector<UserNode*>& users) {
     if (!node) {
         return;
@@ -117,7 +139,7 @@ void extractUsersDFS(NodeClass* node, std::vector<UserNode*>& users) {
     
     // Process current node
     if (node->getTag() == "user") {
-        // Extract user data (similar to above)
+        // Extract user data
         int userId = 0;
         std::string userName = "";
         std::vector<int> followers;
@@ -134,28 +156,44 @@ void extractUsersDFS(NodeClass* node, std::vector<UserNode*>& users) {
                 userName = child->getText();
             }
             else if (tag == "followers") {
-                followers = splitToInt(child->getText());
+                // Extract follower IDs from nested structure
+                for (NodeClass* followerNode : child->getChildren()) {
+                    if (followerNode->getTag() == "follower") {
+                        for (NodeClass* idNode : followerNode->getChildren()) {
+                            if (idNode->getTag() == "id") {
+                                followers.push_back(std::stoi(idNode->getText()));
+                            }
+                        }
+                    }
+                }
             }
             else if (tag == "following") {
+                // Handle following if it exists
                 following = splitToInt(child->getText());
             }
             else if (tag == "posts") {
-                // Process posts recursively
+                // Process posts
                 for (NodeClass* postNode : child->getChildren()) {
                     if (postNode->getTag() == "post") {
                         Post post;
+                        post.id = posts.size() + 1;
                         
                         for (NodeClass* postField : postNode->getChildren()) {
                             std::string postTag = postField->getTag();
                             
-                            if (postTag == "id") {
-                                post.id = std::stoi(postField->getText());
-                            }
-                            else if (postTag == "topic") {
-                                post.topic = postField->getText();
-                            }
-                            else if (postTag == "body") {
+                            if (postTag == "body") {
                                 post.body = postField->getText();
+                            }
+                            else if (postTag == "topics") {
+                                // Handle topics structure
+                                std::string topicsStr = "";
+                                for (NodeClass* topicNode : postField->getChildren()) {
+                                    if (topicNode->getTag() == "topic") {
+                                        if (!topicsStr.empty()) topicsStr += ",";
+                                        topicsStr += topicNode->getText();
+                                    }
+                                }
+                                post.topic = topicsStr;
                             }
                         }
                         
@@ -183,15 +221,9 @@ std::vector<UserNode*> getUsersFromXML(NodeClass* root) {
 }
 
 // Clean up allocated UserNode memory
-void cleanupUsers(vector<UserNode*>& users) {
+void cleanupUsers(std::vector<UserNode*>& users) {
     for (UserNode* user : users) {
         delete user;
     }
     users.clear();
 }
-
-// Usage example:
-// Parser parser(tokens);
-// NodeClass* root = parser.parse();
-// std::vector<UserNode*> users = getUsersFromXML(root);
-// Graph graph(users); // Create graph from users
