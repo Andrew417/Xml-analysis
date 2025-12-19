@@ -6,8 +6,6 @@ Graph::Graph(int maxVertices)
 {
     this->maxVertices = maxVertices;
     currentVertices = 0;
-    // vertices = new UserNode[maxVertices];
-    // vertices.reserve(maxVertices);
     marks = new bool[maxVertices]{false};
 
     // Create a 2D dynamic array
@@ -42,7 +40,6 @@ Graph::Graph(std::vector<UserNode *> &myVector)
         }
     }
 
-    // Build the graph from user following relationships
     buildFromUserFollowing();
 }
 
@@ -65,25 +62,6 @@ Graph::~Graph()
 
 // === Methods ===
 
-/*
-// Extract vertices from the vertices vector
-void Graph::extractVertices()
-{   //O(n)
-    for (UserNode& u : vertices)
-        addVertex(u);
-}
-// Extract connections from the vertices vector
-void Graph::extractfollowerMatrix()
-{   // O(n^2)
-    for (UserNode u : vertices)
-    {
-        for (int id : u.getFollowers())
-            addEdge(u, vertices[id-1]);
-    }
-}
-*/
-
-// Empty the graph
 void Graph::makeEmpty()
 {
     if (isEmpty())
@@ -100,21 +78,19 @@ void Graph::makeEmpty()
     vertices.clear();
 }
 
-// Checks if the graph is empty
 bool Graph::isEmpty() const
 {
     return currentVertices == 0;
 }
 
-// Checks if the graph is empty
 bool Graph::isFull() const
 {
     return currentVertices >= maxVertices;
 }
+//========================================================
 
 //=== Vertex Operations ===
 
-// Add a vertex to the graph
 void Graph::addVertex(UserNode *v)
 {
     if (isFull())
@@ -127,7 +103,6 @@ void Graph::addVertex(UserNode *v)
     currentVertices++;
 }
 
-// Find index of vertex (Simple array searching), O(n)
 int Graph::findIndex(UserNode *v) const
 {
     for (int i = 0; i < currentVertices; i++)
@@ -140,7 +115,6 @@ int Graph::findIndex(UserNode *v) const
     return -1;
 }
 
-// Get vertex by user ID
 UserNode *Graph::getVertexById(int id) const
 {
     for (UserNode *user : vertices)
@@ -152,10 +126,10 @@ UserNode *Graph::getVertexById(int id) const
     }
     return nullptr;
 }
+//========================================================
 
-//=== Edge Operations ===
+//=== Edge Methods ===
 
-// Add directed edge
 void Graph::addEdge(UserNode *startVertex, UserNode *endVertex)
 {
     int startIndex = findIndex(startVertex);
@@ -169,55 +143,36 @@ void Graph::addEdge(UserNode *startVertex, UserNode *endVertex)
 
     adjacencyMatrix[startIndex][endIndex] = 1;
 }
+//========================================================
 
 // Build graph from user following lists
 
-// In graph.cpp, update buildFromUserFollowing():
-
-// Build graph from user relationships (inferred from followers)
-void Graph::buildFromUserFollowing() {
+void Graph::buildFromUserFollowing()
+{
     // For each user, add edges based on follower relationships
-    for (int i = 0; i < currentVertices; i++) {
-        UserNode* user = vertices[i];
+    for (int i = 0; i < currentVertices; i++)
+    {
+        UserNode *user = vertices[i];
         std::vector<int> followers = user->getFollowers();
-        
+
         // If user A has user B as a follower, then B follows A
         // So we need to add edge from B to A
-        for (int followerId : followers) {
-            UserNode* follower = getVertexById(followerId);
-            if (follower) {
+        for (int followerId : followers)
+        {
+            UserNode *follower = getVertexById(followerId);
+            if (follower)
+            {
                 int followerIndex = findIndex(follower);
-                if (followerIndex != -1) {
+                if (followerIndex != -1)
+                {
                     // Edge: follower -> user (follower follows user)
                     adjacencyMatrix[followerIndex][i] = 1;
                 }
             }
         }
-        
+
         // Also check if there are explicit following relationships
         std::vector<int> following = user->getFollowing();
-        for (int followId : following) {
-            UserNode* followedUser = getVertexById(followId);
-            if (followedUser) {
-                int j = findIndex(followedUser);
-                if (j != -1) {
-                    adjacencyMatrix[i][j] = 1;
-                }
-            }
-        }
-    }
-}
-
-
-
-/*void Graph::buildFromUserFollowing()
-{
-    // For each user, add edges to users they follow
-    for (int i = 0; i < currentVertices; i++)
-    {
-        UserNode *user = vertices[i];
-        std::vector<int> following = user->getFollowing();
-
         for (int followId : following)
         {
             UserNode *followedUser = getVertexById(followId);
@@ -231,9 +186,8 @@ void Graph::buildFromUserFollowing() {
             }
         }
     }
-}*/
+}
 
-// Check if edge exists
 bool Graph::hasEdge(UserNode *from, UserNode *to) const
 {
     int fromIndex = findIndex(from);
@@ -246,6 +200,7 @@ bool Graph::hasEdge(UserNode *from, UserNode *to) const
 
     return adjacencyMatrix[fromIndex][toIndex] != NULL_EDGE;
 }
+//========================================================
 
 //=== Graph Analysis ===
 
@@ -298,6 +253,7 @@ int Graph::getOutDegree(UserNode *user) const
 {
     return getFollowing(user).size();
 }
+//========================================================
 
 //=== Traversal ===
 
@@ -350,17 +306,16 @@ std::vector<UserNode *> Graph::BFS(UserNode *start)
 
     return result;
 }
+//========================================================
 
 // === Marking ===
 
-// Reset all the markings
 void Graph::clearMarks()
 {
     for (int i = 0; i < maxVertices; i++)
         marks[i] = false;
 }
 
-// Mark a vertex as visited
 void Graph::markVertex(UserNode *v)
 {
     if (isMarked(v))
@@ -372,7 +327,6 @@ void Graph::markVertex(UserNode *v)
     }
 }
 
-// Checks if a vertex is marked
 bool Graph::isMarked(UserNode *v) const
 {
     int index = findIndex(v);
@@ -381,8 +335,6 @@ bool Graph::isMarked(UserNode *v) const
 
     return marks[index];
 }
-
-//=== Project Specific ===
 
 std::vector<Post> Graph::searchPostsByKeyword(const std::string &keyword)
 {
@@ -393,7 +345,7 @@ std::vector<Post> Graph::searchPostsByKeyword(const std::string &keyword)
     {
         if (isMarked(vertices[i])) // check if this user hasn't been visited yet, if not start new BFS
             continue;
-        
+
         std::vector<UserNode *> component = BFS(vertices[i]);
         for (UserNode *user : component) // iterate over each user in the BFS-traversed component
         {
@@ -455,9 +407,7 @@ std::vector<UserNode *> Graph::suggestFriends(UserNode *user, int depth)
         {
             // Don't suggest direct friends (distance 1)
             if (dist > 1)
-            {
                 suggestions.push_back(current);
-            }
         }
 
         if (dist < depth)
