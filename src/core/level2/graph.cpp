@@ -13,10 +13,9 @@ Graph::Graph(int maxVertices)
     for (int i = 0; i < maxVertices; i++)
     {
         adjacencyMatrix[i] = new int[maxVertices];
+
         for (int j = 0; j < maxVertices; j++)
-        {
             adjacencyMatrix[i][j] = NULL_EDGE;
-        }
     }
 }
 
@@ -35,9 +34,7 @@ Graph::Graph(std::vector<UserNode *> &myVector)
     {
         adjacencyMatrix[i] = new int[maxVertices];
         for (int j = 0; j < maxVertices; j++)
-        {
             adjacencyMatrix[i][j] = NULL_EDGE;
-        }
     }
 
     buildFromUserFollowing();
@@ -108,9 +105,7 @@ int Graph::findIndex(UserNode *v) const
     for (int i = 0; i < currentVertices; i++)
     {
         if (vertices[i]->getId() == v->getId())
-        {
             return i;
-        }
     }
     return -1;
 }
@@ -120,9 +115,7 @@ UserNode *Graph::getVertexById(int id) const
     for (UserNode *user : vertices)
     {
         if (user->getId() == id)
-        {
             return user;
-        }
     }
     return nullptr;
 }
@@ -164,10 +157,7 @@ void Graph::buildFromUserFollowing()
             {
                 int followerIndex = findIndex(follower);
                 if (followerIndex != -1)
-                {
-                    // Edge: follower -> user (follower follows user)
-                    adjacencyMatrix[followerIndex][i] = 1;
-                }
+                    adjacencyMatrix[followerIndex][i] = 1; // Edge: follower -> user (follower follows user)
             }
         }
 
@@ -180,9 +170,7 @@ void Graph::buildFromUserFollowing()
             {
                 int j = findIndex(followedUser);
                 if (j != -1)
-                {
                     adjacencyMatrix[i][j] = 1;
-                }
             }
         }
     }
@@ -194,9 +182,7 @@ bool Graph::hasEdge(UserNode *from, UserNode *to) const
     int toIndex = findIndex(to);
 
     if (fromIndex == -1 || toIndex == -1)
-    {
         return false;
-    }
 
     return adjacencyMatrix[fromIndex][toIndex] != NULL_EDGE;
 }
@@ -216,9 +202,7 @@ std::vector<UserNode *> Graph::getFollowers(UserNode *user) const
     for (int i = 0; i < currentVertices; i++)
     {
         if (adjacencyMatrix[i][userIndex] != NULL_EDGE)
-        {
             followers.push_back(vertices[i]);
-        }
     }
 
     return followers;
@@ -236,9 +220,7 @@ std::vector<UserNode *> Graph::getFollowing(UserNode *user) const
     for (int j = 0; j < currentVertices; j++)
     {
         if (adjacencyMatrix[userIndex][j] != NULL_EDGE)
-        {
             following.push_back(vertices[j]);
-        }
     }
 
     return following;
@@ -320,11 +302,10 @@ void Graph::markVertex(UserNode *v)
 {
     if (isMarked(v))
         return;
+
     int index = findIndex(v);
     if (index != -1)
-    {
         marks[index] = true;
-    }
 }
 
 bool Graph::isMarked(UserNode *v) const
@@ -415,11 +396,11 @@ std::vector<UserNode *> Graph::suggestFriends(UserNode *user, int depth)
             std::vector<UserNode *> following = getFollowing(current);
             for (UserNode *neighbor : following)
             {
-                if (!isMarked(neighbor))
-                {
-                    markVertex(neighbor);
-                    q.push({neighbor, dist + 1});
-                }
+                if (isMarked(neighbor))
+                    continue;
+
+                markVertex(neighbor);
+                q.push({neighbor, dist + 1});
             }
         }
     }
@@ -458,18 +439,16 @@ void Graph::printGraph() const
     std::cout << "Adjacency Matrix:" << std::endl;
     std::cout << "    ";
     for (int i = 0; i < currentVertices; i++)
-    {
         std::cout << vertices[i]->getId() << " ";
-    }
+    
     std::cout << std::endl;
 
     for (int i = 0; i < currentVertices; i++)
     {
         std::cout << vertices[i]->getId() << " | ";
         for (int j = 0; j < currentVertices; j++)
-        {
             std::cout << adjacencyMatrix[i][j] << " ";
-        }
+
         std::cout << std::endl;
     }
     std::cout << std::endl;
@@ -480,11 +459,12 @@ void Graph::printGraph() const
     {
         std::cout << "User " << user->getId() << " (" << user->getName()
                   << ") follows: ";
+        
         std::vector<UserNode *> following = getFollowing(user);
+
         for (UserNode *followed : following)
-        {
             std::cout << followed->getId() << " ";
-        }
+        
         std::cout << std::endl;
     }
 }
