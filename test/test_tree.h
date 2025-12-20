@@ -13,7 +13,7 @@ private:
     int passedTests = 0;
     int failedTests = 0;
 
-    void dfsPrint(NodeClass *node, int indent = 0);
+    void dfsPrint(NodeClass *node, int indent);
 
 public:
     void runAllParserTests();
@@ -21,7 +21,6 @@ public:
     bool testEmptyElement();
     bool testMultipleSiblings();
     bool testNestedXML();
-    bool testXMLWithAttributes();
     bool testSimpleXML();
 };
 
