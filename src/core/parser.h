@@ -8,15 +8,6 @@
 
 using namespace std;
 
-struct Node
-{
-    string tag;
-    vector<Node*> children;
-    string text;
-};
-
-
-
 class NodeClass
 {
 private:
