@@ -222,6 +222,8 @@ std::vector<UserNode*> getUsersFromXML(NodeClass* root) {
 
 // Clean up allocated UserNode memory
 void cleanupUsers(std::vector<UserNode*>& users) {
+    if(users.empty())
+        return;
     for (UserNode* user : users) {
         delete user;
     }
