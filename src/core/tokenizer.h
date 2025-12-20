@@ -80,6 +80,7 @@ public:
     Tokenizer(string inputFile)
     {
         this->inputFile = inputFile;
+        cout << "Tokenization complete." << endl;
     }
 
     // Insert deconstructor & copy constructor
