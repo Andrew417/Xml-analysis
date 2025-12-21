@@ -75,6 +75,8 @@ string Compression::compress(const string &input)
 {
     dictionary.clear();
     string result = input;
+    
+    // start at one twenty eight to keep standard text safe
     unsigned char nextSymbol = 128;
 
     while (nextSymbol < 255)
@@ -86,19 +88,16 @@ string Compression::compress(const string &input)
 
         string mostCommon = mostCommonPair(pairs);
         int count = pairs[mostCommon];
+        
+        // stop if the count is under four since it is not worth compressing
         if (count < 4)
             break;
 
         result = replacePair(result, mostCommon, nextSymbol);
         dictionary.insert({nextSymbol, mostCommon});
 
-        // debug print removed
-
         nextSymbol++;
     }
-
-    // cout << "Compressed size: " << result.length() << " bytes" << endl;
-    // cout << "Dictionary entries: " << dictionary.size() << endl;
 
     return result;
 }
@@ -107,7 +106,7 @@ string Compression::decompress(const string &compressed)
 {
     string result = compressed;
 
-    // 1. Find the highest replacement symbol used. (Logic is correct)
+    // find the highest symbol we used
     unsigned char maxSymbol = 127;
     for (const auto &entry : dictionary)
     {
@@ -117,37 +116,30 @@ string Compression::decompress(const string &compressed)
         }
     }
 
-    // 2. Iterate backward, from the highest symbol down to 128 (Correct for hierarchical decompression)
+    // work backwards to handle symbols inside other symbols
     unsigned char symbol = maxSymbol;
     bool processing = true;
     while (processing)
     {
-        // Lookup the current symbol in the dictionary
         auto it = dictionary.find(symbol);
 
         if (it != dictionary.end())
         {
             const string &pair = it->second;
 
-            // Create a search string for the symbol (must cast back to char)
             string symbol_str(1, (char)symbol);
 
             size_t pos = result.find(symbol_str, 0);
 
-            // Replace all occurrences of the symbol
             while (pos != string::npos)
             {
-                // Replace the 1-character symbol with the 2-character pair
                 result.replace(pos, 1, pair);
 
-                // Continue searching *after* the newly inserted pair
-                // This ensures we don't accidentally match the new pair itself in the current iteration,
-                // but correctly find the next symbol instance.
+                // continue searching after the new text to avoid loops
                 pos = result.find(symbol_str, pos + pair.length());
             }
         }
 
-        // Decrement symbol and check stop condition
         if (symbol == 128)
         {
             processing = false;
@@ -172,6 +164,8 @@ void Compression::store(const string &inputXml, const string &outputComp)
     }
     stringstream buffer;
     buffer << inputFile.rdbuf();
+    
+    // strip whitespace first to make compression better
     string minifiedContent = minifyXML(buffer.str());
     string compressedContent = compress(minifiedContent);
 
@@ -183,6 +177,7 @@ void Compression::store(const string &inputXml, const string &outputComp)
         return;
     }
 
+    // write the dictionary size then the keys and values
     uint32_t dict_size = dictionary.size();
     outputFile.write(reinterpret_cast<const char *>(&dict_size), sizeof(dict_size));
 
@@ -213,6 +208,7 @@ void Compression::load(const string &inputComp, const string &outputXml)
     }
     dictionary.clear();
 
+    // read the dictionary back from the file header
     uint32_t dict_size;
     inputFile.read(reinterpret_cast<char *>(&dict_size), sizeof(dict_size));
 
@@ -223,6 +219,7 @@ void Compression::load(const string &inputComp, const string &outputXml)
         inputFile.read(reinterpret_cast<char *>(&key), sizeof(key));
         inputFile.read(reinterpret_cast<char *>(&value_len), sizeof(value_len));
 
+        // read directly into the string buffer
         string value;
         value.resize(value_len);
         inputFile.read(&value[0], value_len);
