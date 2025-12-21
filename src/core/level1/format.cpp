@@ -2,7 +2,7 @@
 // Core formatting logic only - no file operations
 // This file just makes XML trees pretty
 
-#include "Formatter.h"
+#include "format.h"
 #include "parser.h"
 #include "tokenizer.h"
 #include <sstream>
@@ -76,13 +76,6 @@ void XmlFormatter::formatNode(NodeClass *node,
 
     // Add opening tag
     result += indent + "<" + tagName;
-
-    // Add attributes if any
-    auto attributes = node->getAttributes();
-    if (!attributes.empty())
-    {
-        result += " " + formatAttributes(attributes);
-    }
 
     // Check content
     string nodeText = node->getText();
