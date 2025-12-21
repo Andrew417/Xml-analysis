@@ -1,4 +1,4 @@
-#ifndef PARSER_H 
+#ifndef PARSER_H
 #define PARSER_H
 
 #include <iostream>
@@ -25,24 +25,21 @@ public:
     void print(int indent = 0);
 };
 
-
-
-
 class Parser
 {
 private:
-    vector<Token> tokens;  // storing tokens from tokenizer
+    vector<Token> tokens; // storing tokens from tokenizer
     int currentPosition = 0;
-    NodeClass * root = nullptr;
+    NodeClass *root = nullptr;
 
 public:
     Parser(vector<Token> tokens);
-    NodeClass * parse();  // parsing fn return root
+    NodeClass *parse(); // parsing fn return root
     Token getCurrentToken();
-    void advance();  
-    void expect(TokenType type);  // check if current token matches expected type(error if not)
-    NodeClass * parseElement();  // parsing single xml element
-    void deleteTree(NodeClass * node);
+    void advance();
+    void expect(TokenType type); // check if current token matches expected type(error if not)
+    NodeClass *parseElement();   // parsing single xml element
+    void deleteTree(NodeClass *node);
 };
 
 #endif

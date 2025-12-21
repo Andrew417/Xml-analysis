@@ -11,7 +11,6 @@ std::string readXmlFile(const std::string &filePath)
     std::string paths[] = {
         filePath,               // VS Code
         "../../../" + filePath, // Qt Creator
-        "../../" + filePath     // Other
     };
 
     for (const auto &path : paths)

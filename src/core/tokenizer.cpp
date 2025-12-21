@@ -80,6 +80,12 @@ string Token::getTypeName() const
 {
     return getTokenTypeName(type);
 }
+// Return token line number
+int Token::getLineNumber() const 
+{ 
+    return lineNumber;
+}
+
 // Print token name & value
 // Ex: TagName user
 void Token::print()
