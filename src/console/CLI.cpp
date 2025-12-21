@@ -174,6 +174,13 @@ CLIManager::CLIManager()
             if (output.empty()) {
                 size_t pos = input.find_last_of("/\\");
                 string base = (pos == string::npos) ? input : input.substr(pos + 1);
+
+                // removing extra .xml
+                size_t extPos = base.find_last_of('.');
+                if (extPos != string::npos) {
+                    base = base.substr(0, extPos);
+                }
+
                 output = "resources/data/" + base + ".fixed.xml";
             }
             
