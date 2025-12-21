@@ -1,5 +1,5 @@
-#ifndef PARSER_H
-#define PARSER_H
+#ifndef PARSER_H // ADD THIS LINE
+#define PARSER_H // ADD THIS LINE
 
 #include <iostream>
 #include <vector>
@@ -12,15 +12,15 @@ class NodeClass
 {
 private:
     string tag;
-    vector<NodeClass*> children;
+    vector<NodeClass *> children;
     string text;
 
 public:
     NodeClass(string tag);
-    void addChild(NodeClass* child);
-    void appendText(string t);  //appending text content to the node
+    void addChild(NodeClass *child);
+    void appendText(string t); // appending text content to the node
     string getTag();
-    vector<NodeClass*> getChildren();
+    vector<NodeClass *> getChildren();
     string getText();
     void print(int indent = 0);
 };
