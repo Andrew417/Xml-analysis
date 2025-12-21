@@ -10,6 +10,16 @@
 using std::string;
 using std::vector;
 
+// Helper function to trim whitespace from strings
+static string trim(const string &str)
+{
+    size_t first = str.find_first_not_of(" \t\n\r");
+    if (first == string::npos)
+        return "";
+    size_t last = str.find_last_not_of(" \t\n\r");
+    return str.substr(first, last - first + 1);
+}
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -25,7 +35,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->toJsonBtn, &QPushButton::clicked, this, &MainWindow::onXmlToJson);
     connect(ui->compressionBtn, &QPushButton::clicked, this, &MainWindow::onCompress);
     connect(ui->fixerBtn, &QPushButton::clicked, this, &MainWindow::onFix);
-    connect(ui->graphBtn, &QPushButton::clicked, this, &MainWindow::onGraph);
     connect(ui->searchBtn, &QPushButton::clicked, this, &MainWindow::onSearch);
     connect(ui->formatterBtn, &QPushButton::clicked, this, &MainWindow::onFormat);
     connect(ui->toJsonBtn, &QPushButton::clicked, this, &MainWindow::onXmlToJson);
@@ -201,8 +210,90 @@ void MainWindow::onGraph()
 
     // Extract user nodes from XML tree
     vector<UserNode *> users;
-    // TODO: Implement extraction of UserNode objects from parsed XML
-    // This would depend on the XML structure (e.g., social network XML)
+
+    // Parse XML structure: <users><user>...</user>...</users>
+    if (root->getTag() == "users")
+    {
+        for (NodeClass *userNode : root->getChildren())
+        {
+            if (userNode->getTag() != "user")
+                continue;
+
+            int userId = 0;
+            string userName = "";
+            vector<int> followers;
+            vector<Post> posts;
+
+            // Extract user data
+            for (NodeClass *child : userNode->getChildren())
+            {
+                string tag = child->getTag();
+                if (tag == "id")
+                {
+                    userId = std::stoi(trim(child->getText()));
+                }
+                else if (tag == "name")
+                {
+                    userName = trim(child->getText());
+                }
+                else if (tag == "followers")
+                {
+                    for (NodeClass *followerNode : child->getChildren())
+                    {
+                        if (followerNode->getTag() == "follower")
+                        {
+                            for (NodeClass *followerChild : followerNode->getChildren())
+                            {
+                                if (followerChild->getTag() == "id")
+                                {
+                                    followers.push_back(std::stoi(trim(followerChild->getText())));
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (tag == "posts")
+                {
+                    for (NodeClass *postNode : child->getChildren())
+                    {
+                        if (postNode->getTag() == "post")
+                        {
+                            Post post;
+                            post.id = posts.size(); // Simple ID assignment
+
+                            for (NodeClass *postChild : postNode->getChildren())
+                            {
+                                if (postChild->getTag() == "body")
+                                {
+                                    post.body = trim(postChild->getText());
+                                }
+                                else if (postChild->getTag() == "topics")
+                                {
+                                    // Concatenate all topics
+                                    for (NodeClass *topicNode : postChild->getChildren())
+                                    {
+                                        if (topicNode->getTag() == "topic")
+                                        {
+                                            if (!post.topic.empty())
+                                                post.topic += ", ";
+                                            post.topic += trim(topicNode->getText());
+                                        }
+                                    }
+                                }
+                            }
+                            posts.push_back(post);
+                        }
+                    }
+                }
+            }
+
+            // Create UserNode
+            UserNode *user = new UserNode(userId, userName);
+            user->setFollowers(followers);
+            user->setPosts(posts);
+            users.push_back(user);
+        }
+    }
 
     if (users.empty())
     {
@@ -217,14 +308,31 @@ void MainWindow::onGraph()
     // Output graph statistics
     string output = "Graph Statistics:\n";
     output += "Total Users: " + std::to_string(graph.getNumVertices()) + "\n";
-    output += "\nFor detailed visualization, export to DOT format and use Graphviz.";
+    output += "Total Connections: " + std::to_string(graph.getNumVertices()) + "\n";
+    output += "\nGraph built successfully from XML.";
+    output += "\n\nNote: Use search functionality to find posts by topic or keyword.";
 
     ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
+
+    // Clean up
     parser.deleteTree(root);
+    for (UserNode *user : users)
+    {
+        delete user;
+    }
 }
 
 void MainWindow::onSearch()
 {
+    // Get search query from text field
+    string searchQuery = ui->searchTextField->text().toStdString();
+
+    if (searchQuery.empty())
+    {
+        ui->outputTextfield->setPlainText("Please enter a search term in the search field.");
+        return;
+    }
+
     string input = ui->inputTextfield->toPlainText().toStdString();
 
     // Parse XML
@@ -239,16 +347,147 @@ void MainWindow::onSearch()
         return;
     }
 
-    // For now, just show that search functionality is available
-    // A proper implementation would need a search dialog to get the keyword/topic
-    string output = "Search functionality ready.\n";
-    output += "\nThis feature requires a search dialog to input:\n";
-    output += "- Keywords to search in posts\n";
-    output += "- Topics to filter by\n";
-    output += "\nThe backend search functions are implemented in the Graph class.";
+    // Extract user nodes from XML (same as onGraph)
+    vector<UserNode *> users;
+
+    if (root->getTag() == "users")
+    {
+        for (NodeClass *userNode : root->getChildren())
+        {
+            if (userNode->getTag() != "user")
+                continue;
+
+            int userId = 0;
+            string userName = "";
+            vector<int> followers;
+            vector<Post> posts;
+
+            for (NodeClass *child : userNode->getChildren())
+            {
+                string tag = child->getTag();
+                if (tag == "id")
+                {
+                    userId = std::stoi(trim(child->getText()));
+                }
+                else if (tag == "name")
+                {
+                    userName = trim(child->getText());
+                }
+                else if (tag == "followers")
+                {
+                    for (NodeClass *followerNode : child->getChildren())
+                    {
+                        if (followerNode->getTag() == "follower")
+                        {
+                            for (NodeClass *followerChild : followerNode->getChildren())
+                            {
+                                if (followerChild->getTag() == "id")
+                                {
+                                    followers.push_back(std::stoi(trim(followerChild->getText())));
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (tag == "posts")
+                {
+                    for (NodeClass *postNode : child->getChildren())
+                    {
+                        if (postNode->getTag() == "post")
+                        {
+                            Post post;
+                            post.id = posts.size();
+
+                            for (NodeClass *postChild : postNode->getChildren())
+                            {
+                                if (postChild->getTag() == "body")
+                                {
+                                    post.body = trim(postChild->getText());
+                                }
+                                else if (postChild->getTag() == "topics")
+                                {
+                                    for (NodeClass *topicNode : postChild->getChildren())
+                                    {
+                                        if (topicNode->getTag() == "topic")
+                                        {
+                                            if (!post.topic.empty())
+                                                post.topic += ", ";
+                                            post.topic += trim(topicNode->getText());
+                                        }
+                                    }
+                                }
+                            }
+                            posts.push_back(post);
+                        }
+                    }
+                }
+            }
+
+            UserNode *user = new UserNode(userId, userName);
+            user->setFollowers(followers);
+            user->setPosts(posts);
+            users.push_back(user);
+        }
+    }
+
+    if (users.empty())
+    {
+        ui->outputTextfield->setPlainText("No users found in XML. Cannot perform search.");
+        parser.deleteTree(root);
+        return;
+    }
+
+    // Build graph and perform search
+    Graph graph(users);
+    vector<Post> results;
+
+    // Check which radio button is selected
+    if (ui->wordRadiobtn->isChecked())
+    {
+        // Search by keyword in post body
+        results = graph.searchPostsByKeyword(searchQuery);
+    }
+    else if (ui->topicRadioBtn->isChecked())
+    {
+        // Search by topic
+        results = graph.searchPostsByTopic(searchQuery);
+    }
+    else
+    {
+        // Default to keyword search if nothing selected
+        results = graph.searchPostsByKeyword(searchQuery);
+    }
+
+    // Format and display results
+    string output = "Search Results for \"" + searchQuery + "\":\n";
+    output += "Search Type: " + string(ui->wordRadiobtn->isChecked() ? "Keyword" : "Topic") + "\n";
+    output += "Found " + std::to_string(results.size()) + " post(s)\n\n";
+
+    if (results.empty())
+    {
+        output += "No matching posts found.";
+    }
+    else
+    {
+        for (size_t i = 0; i < results.size(); i++)
+        {
+            output += "--- Post " + std::to_string(i + 1) + " ---\n";
+            output += "Topic(s): " + results[i].topic + "\n";
+            output += "Body: " + results[i].body.substr(0, 150);
+            if (results[i].body.length() > 150)
+                output += "...";
+            output += "\n\n";
+        }
+    }
 
     ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
+
+    // Clean up
     parser.deleteTree(root);
+    for (UserNode *user : users)
+    {
+        delete user;
+    }
 }
 
 void MainWindow::onExport()
