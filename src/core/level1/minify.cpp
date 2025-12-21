@@ -1,164 +1,101 @@
 #include "minify.h"
 #include <fstream>
 #include <iostream>
-#include <cctype>
 #include <string>
 
 using namespace std;
 
-// This function receives the full XML content as a string
-// and returns a new string where all unnecessary spaces and new lines are removed
-string minifyXML(const string &input)
+// Main function to minify XML string by removing unnecessary whitespace
+string minifyXML(const string& input)
 {
-    string output;         // Holds the final compact XML result
-    bool inTag = false;    // True when we are inside an XML tag < ... >
-    bool inQuotes = false; // True when we are inside quotes within a tag
-    char quoteChar = '\0'; // Stores which type of quote is being used (' or ")
-
-    // Loop through every character in the XML input
-    for (size_t i = 0; i < input.length(); i++)
-    {
-        char c = input[i]; // Current character being processed
-
-        // ----- QUOTE HANDLING -----
-        // If we encounter a quote inside a tag, we either enter or exit quoted text
-        if ((c == '\'' || c == '"') && inTag)
-        {
-            if (!inQuotes)
-            {
-                inQuotes = true; // Enter quote mode
-                quoteChar = c;   // Store the type of quote
-            }
-            else if (c == quoteChar)
-            {
-                inQuotes = false; // Exit quote mode
-            }
-            output += c; // Always keep quoted characters
+    string output;        // Stores the final minified XML
+    bool inTag = false;   // Tracks if we're currently inside an XML tag
+    
+    // Process each character in the input string
+    for (size_t i = 0; i < input.length(); i++) {
+        char c = input[i];
+        
+        // Detect start of XML tag
+        if (c == '<') {
+            inTag = true;    // Enter tag mode
+            output += c;     // Keep the opening bracket
         }
-
-        // ----- TAG START -----
-        // Detect the beginning of a tag
-        else if (c == '<' && !inQuotes)
-        {
-            inTag = true; // Now inside a tag
-            output += c;  // Keep the '<'
+        // Detect end of XML tag  
+        else if (c == '>') {
+            inTag = false;   // Exit tag mode
+            output += c;     // Keep the closing bracket
         }
-
-        // ----- TAG END -----
-        // Detect the end of a tag
-        else if (c == '>' && !inQuotes)
-        {
-            inTag = false;    // Tag finished
-            inQuotes = false; // Reset quote status
-            output += c;      // Keep the '>'
-        }
-
-        // ----- INSIDE A TAG -----
-        else if (inTag)
-        {
-            if (inQuotes)
-            {
-                // Inside attribute value → keep everything exactly as it is
-                output += c;
+        // Processing inside XML tags
+        else if (inTag) {
+            // Remove all whitespace (spaces, newlines, tabs) inside tags
+            if (c != ' ' && c != '\n' && c != '\t') {
+                output += c;  // Keep only non-whitespace characters
             }
-            else
-            {
-                // Inside the tag name or attributes (but not in quotes)
-                // Here we remove unnecessary extra spaces and new lines
-                if (c == ' ' || c == '\n' || c == '\t')
-                {
-
-                    // Skip all repeated whitespace characters
+        }
+        // Processing text content between tags
+        else {
+            // Handle whitespace in text content
+            if (c == ' ' || c == '\n' || c == '\t') {
+                // Only process if output isn't empty and last character isn't space, <, or >
+                if (!output.empty() && output.back() != ' ' && 
+                    output.back() != '<' && output.back() != '>') {
+                    
+                    // Skip all consecutive whitespace characters
                     size_t j = i + 1;
-                    while (j < input.length() &&
-                           (input[j] == ' ' || input[j] == '\n' || input[j] == '\t'))
-                    {
+                    while (j < input.length() && 
+                          (input[j] == ' ' || input[j] == '\n' || input[j] == '\t')) {
                         j++;
                     }
-
-                    // Only add a single space if it's logically needed
-                    if (j < input.length() && input[j] != '>' && input[j] != '/')
-                    {
-                        if (!output.empty() && output.back() != ' ')
-                        {
-                            output += ' ';
-                        }
+                    
+                    // Only add a space if next character isn't a tag opening
+                    if (j < input.length() && input[j] != '<') {
+                        output += ' ';
                     }
-
-                    // Move the loop index forward after skipping
-                    i = j - 1;
-                }
-                else
-                {
-                    // Any normal character inside the tag is copied directly
-                    output += c;
+                    
+                    i = j - 1;  // Jump ahead past processed whitespace
                 }
             }
-        }
-
-        // ----- TEXT CONTENT BETWEEN TAGS -----
-        else
-        {
-            if (isspace(c))
-            {
-                // Skip repeated whitespace
-                size_t j = i + 1;
-                while (j < input.length() && isspace(input[j])) j++;
-
-                // Only add a space if previous character is not '>' (so we don't add a space after <body> or <topic>)
-                if (!output.empty() && output.back() != '>' && j < input.length() && input[j] != '<')
-                {
-                    output += ' ';
-                }
-
-                i = j - 1; // skip the extra spaces
-            }
-            else
-            {
+            // Keep all non-whitespace text characters
+            else {
                 output += c;
             }
         }
     }
-
-    // Return the fully minified XML content
-    return output;
+    
+    return output;  // Return minified XML string
 }
 
-// This function handles reading from an input XML file,
-// calling the minifier, and writing the result to an output file
-string minifyXMLFile(const string &inputFileName, const string &outputFileName)
+// Function to minify an entire XML file
+bool minifyXMLFile(const string& inputFile, const string& outputFile)
 {
     // Open input file
-    ifstream in(inputFileName);
-    if (!in.is_open())
-    {
-        cerr << "Error: Cannot open " << inputFileName << endl;
-        return "";
+    ifstream in(inputFile);
+    if (!in.is_open()) {
+        cerr << "Error: Cannot open " << inputFile << endl;
+        return false;  // Return failure if file can't be opened
     }
 
-    // Read the entire file into a single string
+    // Read entire file content into a string
     string content;
     char c;
-    while (in.get(c))
-    {
+    while (in.get(c)) {
         content += c;
     }
-    in.close();
+    in.close();  // Close input file
 
-    // Minify the file content
-    string data = minifyXML(content);
+    // Minify the XML content
+    string result = minifyXML(content);
 
-    // Create the output file
-    ofstream out(outputFileName);
-    if (!out.is_open())
-    {
-        cerr << "Error: Cannot create " << outputFileName << endl;
-        return "";
+    // Open output file
+    ofstream out(outputFile);
+    if (!out.is_open()) {
+        cerr << "Error: Cannot create " << outputFile << endl;
+        return false;  // Return failure if output file can't be created
     }
 
-    // Write the minified XML into the output file
-    out << data;
-    out.close();
+    // Write minified content to output file
+    out << result;
+    out.close();  // Close output file
 
-    return data; // Successfully completed
+    return true;  // Return success
 }

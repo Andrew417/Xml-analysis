@@ -4,12 +4,10 @@
 #include <limits>
 #include <sstream>
 
-using namespace std;
-
 // Helper: escape JSON special characters
-string escapeJsonString(const string &input)
+std::string escapeJsonString(const std::string &input)
 {
-    ostringstream ss;
+    std::ostringstream ss;
     ss.str().reserve(input.size() * 1.2); // Reserve space to reduce reallocations
 
     for (char c : input)
@@ -56,16 +54,16 @@ string escapeJsonString(const string &input)
 }
 
 // Helper: improved number detection
-bool isNumber(const string &s)
+bool isNumber(const std::string &s)
 {
     if (s.empty())
         return false;
 
     // Trim whitespace
     size_t start = 0, end = s.length();
-    while (start < end && isspace(s[start]))
+    while (start < end && std::isspace(s[start]))
         start++;
-    while (end > start && isspace(s[end - 1]))
+    while (end > start && std::isspace(s[end - 1]))
         end--;
 
     if (start >= end)
@@ -78,28 +76,28 @@ bool isNumber(const string &s)
 
     // Check if entire string was consumed and no overflow occurred
     return endPtr == (s.c_str() + end) && errno != ERANGE &&
-           !isnan(val) && !isinf(val);
+           !std::isnan(val) && !std::isinf(val);
 }
 
-bool isBool(const string &s)
+bool isBool(const std::string &s)
 {
     return s == "true" || s == "false";
 }
 
-bool isNull(const string &s)
+bool isNull(const std::string &s)
 {
     return s == "null";
 }
 
 // Helper: convert value to JSON literal
-string valueToJsonLiteral(const string &s)
+std::string valueToJsonLiteral(const std::string &s)
 {
     // Trim whitespace for checking
-    string trimmed = s;
+    std::string trimmed = s;
     size_t start = trimmed.find_first_not_of(" \t\n\r");
     size_t end = trimmed.find_last_not_of(" \t\n\r");
 
-    if (start != string::npos)
+    if (start != std::string::npos)
         trimmed = trimmed.substr(start, end - start + 1);
     else
         trimmed = "";
@@ -111,23 +109,23 @@ string valueToJsonLiteral(const string &s)
 }
 
 // Helper: generate indentation
-string indentStr(int level, int indentSize)
+std::string indentStr(int level, int indentSize)
 {
-    return string(level * indentSize, ' ');
+    return std::string(level * indentSize, ' ');
 }
 
 // Helper: trim whitespace from text content
-string trimText(const string &text)
+std::string trimText(const std::string &text)
 {
     size_t start = text.find_first_not_of(" \t\n\r");
-    if (start == string::npos)
+    if (start == std::string::npos)
         return "";
     size_t end = text.find_last_not_of(" \t\n\r");
     return text.substr(start, end - start + 1);
 }
 
 // Recursive function to convert NodeClass to JSON
-void nodeToJson(NodeClass *node, ostringstream &out, bool pretty, int level, int indentSize)
+void nodeToJson(NodeClass *node, std::ostringstream &out, bool pretty, int level, int indentSize)
 {
     if (!node)
     {
@@ -135,14 +133,14 @@ void nodeToJson(NodeClass *node, ostringstream &out, bool pretty, int level, int
         return;
     }
 
-    string indent = pretty ? indentStr(level, indentSize) : "";
-    string indentChild = pretty ? indentStr(level + 1, indentSize) : "";
-    string newline = pretty ? "\n" : "";
-    string space = pretty ? " " : "";
+    std::string indent = pretty ? indentStr(level, indentSize) : "";
+    std::string indentChild = pretty ? indentStr(level + 1, indentSize) : "";
+    std::string newline = pretty ? "\n" : "";
+    std::string space = pretty ? " " : "";
 
     bool hasAttrs = !node->getAttributes().empty();
     bool hasChildren = !node->getChildren().empty();
-    string trimmedText = trimText(node->getText());
+    std::string trimmedText = trimText(node->getText());
     bool hasText = !trimmedText.empty();
 
     // Special case: if node has only text and no attributes/children
@@ -159,7 +157,7 @@ void nodeToJson(NodeClass *node, ostringstream &out, bool pretty, int level, int
     bool firstField = true;
 
     // Add attributes (sorted for consistency)
-    map<string, string> sortedAttrs(
+    std::map<std::string, std::string> sortedAttrs(
         node->getAttributes().begin(),
         node->getAttributes().end());
 
@@ -173,7 +171,7 @@ void nodeToJson(NodeClass *node, ostringstream &out, bool pretty, int level, int
     }
 
     // Group children by tag name for arrays
-    map<string, vector<NodeClass *>> groups; // Use map for sorted output
+    std::map<std::string, std::vector<NodeClass *>> groups; // Use map for sorted output
     for (auto child : node->getChildren())
     {
         groups[child->getTag()].push_back(child);
@@ -223,15 +221,15 @@ void nodeToJson(NodeClass *node, ostringstream &out, bool pretty, int level, int
 }
 
 // Top-level function
-string convertXmlToJson(NodeClass *root, int indentSize)
+std::string convertXmlToJson(NodeClass *root, int indentSize)
 {
     bool pretty = true;
     if (!root)
         return "{}";
 
-    ostringstream out;
-    string space = pretty ? " " : "";
-    string newline = pretty ? "\n" : "";
+    std::ostringstream out;
+    std::string space = pretty ? " " : "";
+    std::string newline = pretty ? "\n" : "";
 
     out << "{" << newline;
     if (pretty)
