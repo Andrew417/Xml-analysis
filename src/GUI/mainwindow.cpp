@@ -2,9 +2,13 @@
 #include "./ui_mainwindow.h"
 #include <QFileDialog>
 #include <QFile>
-#include <QTextStream>
 #include <QIcon>
+#include <QTextStream>
+#include <vector>
 #include "linenumbertextedit.h"
+
+using std::string;
+using std::vector;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow)
@@ -17,6 +21,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->openFileBtn, &QPushButton::clicked, this, &MainWindow::onOpenFile);
     connect(ui->saveFileBtn, &QPushButton::clicked, this, &MainWindow::onSaveFile);
     connect(ui->minifyBtn, &QPushButton::clicked, this, &MainWindow::onMinify);
+    connect(ui->formatterBtn, &QPushButton::clicked, this, &MainWindow::onFormat);
+    connect(ui->toJsonBtn, &QPushButton::clicked, this, &MainWindow::onXmlToJson);
     connect(ui->exportBtn, &QPushButton::clicked, this, &MainWindow::onExport);
 }
 
@@ -83,12 +89,40 @@ void MainWindow::onSaveFile()
 void MainWindow::onMinify()
 {
     // Convert QString to std::string
-    std::string input = ui->inputTextfield->toPlainText().toUtf8().constData();
+    std::string input = ui->inputTextfield->toPlainText().toStdString();
     std::string output = minifyXML(input);
 
     // Convert back std::string to QString
     QString qOutput = QString::fromUtf8(output.c_str());
     ui->outputTextfield->setPlainText(qOutput);
+}
+
+void MainWindow::onFormat()
+{
+    string input = ui->inputTextfield->toPlainText().toStdString();
+    string formatted = XmlFormatter::formatXmlString(input);
+    ui->outputTextfield->setPlainText(QString::fromUtf8(formatted.c_str()));
+}
+
+void MainWindow::onXmlToJson()
+{
+    string input = ui->inputTextfield->toPlainText().toStdString();
+
+    Tokenizer tokenizer(input);
+    vector<Token> tokens = tokenizer.getOutputVector();
+    Parser parser(tokens);
+    NodeClass *root = parser.parse();
+
+    if (!root)
+    {
+        ui->outputTextfield->setPlainText("Unable to parse XML input.");
+        return;
+    }
+
+    string json = convertXmlToJson(root, 2);
+    parser.deleteTree(root);
+
+    ui->outputTextfield->setPlainText(QString::fromUtf8(json.c_str()));
 }
 
 void MainWindow::onExport()

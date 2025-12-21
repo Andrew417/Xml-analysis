@@ -4,6 +4,12 @@
 #include <QMainWindow>
 #include "../core/level1/minify.h"
 
+// Formatting and JSON conversion utilities
+#include "../core/level1/format.h"
+#include "../core/level1/xml_to_json.h"
+#include "../core/parser.h"
+#include "../core/tokenizer.h"
+
 QT_BEGIN_NAMESPACE
 namespace Ui
 {
@@ -25,6 +31,8 @@ private slots:
     void onSaveFile();
     void onMinify();
     void onExport();
+    void onFormat();
+    void onXmlToJson();
 
 private:
     Ui::MainWindow *ui;

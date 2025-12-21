@@ -3,7 +3,7 @@
 #include <sstream>
 #include <iostream>
 
-std::string readXmlFile(std::string filePathconst std::string &filePath)
+std::string readXmlFile(std::string filePathconst, std::string &filePath)
 {
 
     // Try different paths for different IDEs
