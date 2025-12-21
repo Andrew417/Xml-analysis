@@ -98,9 +98,14 @@ CLIManager::CLIManager()
 
     operations["json"] = [](string &input, string &output, bool fix)
     {
-        string content = readFile(input);
-        xmlToJsonWrapper(content, output);
-        cout << "JSON conversion completed.\n";
+        // Call wrapper with file paths (wrapper reads the input file itself)
+        string json = xmlToJsonWrapper(input, output);
+        if (json.empty())
+        {
+            cerr << "JSON conversion failed (could not read/parse input)." << endl;
+            return false;
+        }
+        cout << "JSON conversion completed. Output: " << output << endl;
         return true;
     };
 
