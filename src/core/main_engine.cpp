@@ -434,6 +434,8 @@ int main()
 
     Parser parser(tokens); // 3) Parse into tree
     NodeClass *root = parser.parse();
+    if (root)
+        cout << "Root tag: " << root->getTag() << endl;
 
     cout << "---- DFS Tree ----" << endl;
     // dfsPrint(root); // 4) DFS Print the tree
@@ -455,12 +457,6 @@ int main()
     cout << checker.getFixedContent();
     // ======================================
     cout << "Number of tokens: " << tokens.size() << endl;
-
-    // Step 4: Parse into tree
-    Parser parser(tokens);
-    NodeClass *root = parser.parse();
-    if (root)
-        cout << "Root tag: " << root->getTag() << endl;
 
     // Step 6: Extract users from the tree
     cout << "\n===== Extracting Users =====" << endl;
