@@ -10,11 +10,6 @@ NodeClass::NodeClass(string tag)
     text = "";
 }
 
-void NodeClass::addAttribute(string name, string value)
-{
-    attributes.push_back({name, value}); // for attributes (if exist)
-}
-
 void NodeClass::addChild(NodeClass *child)
 {
     children.push_back(child);
@@ -28,11 +23,6 @@ void NodeClass::appendText(string t)
 string NodeClass::getTag()
 {
     return tag;
-}
-
-vector<pair<string, string>> NodeClass::getAttributes()
-{
-    return attributes; // for attributes (if exist)
 }
 
 vector<NodeClass *> NodeClass::getChildren()
@@ -53,11 +43,6 @@ void NodeClass::print(int indent)
     }
 
     cout << "<" << tag; // tag opening
-
-    for (auto &attr : attributes) // for attributes (if exist)
-    {
-        cout << " " << attr.first << "=\"" << attr.second << "\""; // printing each attribute(name="value")
-    }
 
     cout << ">" << endl; // close the tag opening
 
@@ -134,17 +119,6 @@ NodeClass *Parser::parseElement()
     NodeClass *node = new NodeClass(getCurrentToken().getValue());
     advance();
 
-    // for parsing attributes(if exist)
-    while (getCurrentToken().getType() == AttributeName)
-    {
-        string name = getCurrentToken().getValue();
-        advance();
-        expect(AttributeValue);
-        string value = getCurrentToken().getValue();
-        node->addAttribute(name, value);
-        advance();
-    }
-
     // for parsing the content(children or text)
     while (!(getCurrentToken().getType() == TagClose && getCurrentToken().getValue() == node->getTag()))
     {
@@ -190,5 +164,13 @@ NodeClass *Parser::parse()
 
     root = parseElement();
     expect(EndOfFile);
+
+    if (!root)
+        cerr << "Error: Parsing failed!" << endl;
+    else
+    {
+        cout << "Parsing successful!" << endl;
+    }
+
     return root;
 }

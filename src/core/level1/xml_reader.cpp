@@ -21,6 +21,8 @@ std::string readXmlFile(std::string filePathconst, std::string &filePath)
             std::stringstream buffer;
             buffer << file.rdbuf();
             file.close();
+            std::cout << "Successfully read XML file.\n";
+
             return buffer.str();
         }
     }
