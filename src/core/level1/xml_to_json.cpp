@@ -138,14 +138,12 @@ void nodeToJson(NodeClass *node, std::ostringstream &out, bool pretty, int level
     std::string newline = pretty ? "\n" : "";
     std::string space = pretty ? " " : "";
 
-    bool hasAttrs = !node->getAttributes().empty();
     bool hasChildren = !node->getChildren().empty();
     std::string trimmedText = trimText(node->getText());
     bool hasText = !trimmedText.empty();
 
-    // Special case: if node has only text and no attributes/children
     // Output just the text value (more compact JSON)
-    if (!hasAttrs && !hasChildren && hasText)
+    if (!hasChildren && hasText)
     {
         out << valueToJsonLiteral(trimmedText);
         return;
@@ -155,20 +153,6 @@ void nodeToJson(NodeClass *node, std::ostringstream &out, bool pretty, int level
     out << "{" << newline;
 
     bool firstField = true;
-
-    // Add attributes (sorted for consistency)
-    std::map<std::string, std::string> sortedAttrs(
-        node->getAttributes().begin(),
-        node->getAttributes().end());
-
-    for (const auto &attr : sortedAttrs)
-    {
-        if (!firstField)
-            out << "," << newline;
-        out << indentChild << "\"@" << attr.first << "\":" << space
-            << valueToJsonLiteral(attr.second);
-        firstField = false;
-    }
 
     // Group children by tag name for arrays
     std::map<std::string, std::vector<NodeClass *>> groups; // Use map for sorted output
