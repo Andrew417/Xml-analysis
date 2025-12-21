@@ -189,7 +189,7 @@ string Compression::decompress(const string &compressed)
 
     // clean up the spacing between tags so the output looks nice
     result = trimBetweenTags(result);
-
+    
     result = XmlFormatter::formatXmlString(result);
     return result;
 }
