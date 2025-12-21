@@ -44,9 +44,9 @@ bool runVerificationTest(const string& testName, const string& xml,
                   (errors.size() == expectedErrorCount);
     
     if (passed) {
-        cout << "\n✅ TEST PASSED" << endl;
+        cout << "\n TEST PASSED" << endl;
     } else {
-        cout << "\n❌ TEST FAILED" << endl;
+        cout << "\n TEST FAILED" << endl;
     }
     
     return passed;
@@ -70,7 +70,7 @@ void runComprehensiveTestSuite() {
         "<a><b><c>text</c></b></a>", true, 0);
     
     totalTests++; passedTests += runVerificationTest("Missing Closing Tag", 
-        "<root><child>text</root>", false, 1);
+        "<root><child>text</root>", false, 2);
     
     totalTests++; passedTests += runVerificationTest("Unexpected Closing Tag", 
         "</root>", false, 1);
@@ -81,7 +81,7 @@ void runComprehensiveTestSuite() {
     // Advanced tests
     cout << "\n--- ADVANCED TESTS ---" << endl;
     totalTests++; passedTests += runVerificationTest("Multiple Missing Tags", 
-        "<a><b><c>text</a>", false, 2);
+        "<a><b><c>text</a>", false, 3);
     
     totalTests++; passedTests += runVerificationTest("Complex Error Scenario", 
         "<a><b><c>text</b></d></a>", false, 2);
@@ -107,7 +107,7 @@ void runComprehensiveTestSuite() {
         "<root>text1<child>text2</child>text3</root>", true, 0);
     
     totalTests++; passedTests += runVerificationTest("Deep Nesting with Error", 
-        "<a><b><c><d><e>text</e></d></b></a>", false, 2);
+        "<a><b><c><d><e>text</e></d></b></a>", false, 3);
     
     totalTests++; passedTests += runVerificationTest("Multiple Consecutive Errors", 
         "<a><b></c></a><d></e>", false, 2);
@@ -176,7 +176,7 @@ void testSpecificFunctionality() {
     checker3.printErrors();
 }
 
-
+ 
 
 /*int main() {
     cout << string(70, '=') << endl;

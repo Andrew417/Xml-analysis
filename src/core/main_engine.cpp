@@ -459,36 +459,23 @@ int main()
     // Re-use the tokens already generated
     XMLChecker checker(tokens, inputFile);
     bool isValid = checker.verify();
-    cout << checker.getFixedContent();
+    checker.printErrors();
     // ======================================
-    cout << "Number of tokens: " << tokens.size() << endl;
 
-    // Step 4: Parse into tree
-    Parser parser(tokens);
-    NodeClass *root = parser.parse();
-    if (root)
-        cout << "Root tag: " << root->getTag() << endl;
+    /*cout << string(70, '=') << endl;
+    cout << "XML VERIFIER TEST SUITE" << endl;
+    cout << "Comprehensive testing of verify() functionality" << endl;
+    cout << string(70, '=') << endl;
 
-    // Step 6: Extract users from the tree
-    cout << "\n===== Extracting Users =====" << endl;
-    vector<UserNode *> users = extractUsersFromTree(root);
+    // Run the comprehensive test suite
+    runComprehensiveTestSuite();
 
-    // Step 7: Debug user extraction
-    debugUserExtraction(users);
+    // Run specific functionality tests
+    testSpecificFunctionality();
 
-    // === Step 8: Display extracted users ===
-    cout << "\n===== Extracted User Information =====" << endl;
-
-    if (!users.empty())
-    {
-        Graph socialNetwork = displayExtractedUsers(users);
-        testNetworkAnalysis(socialNetwork);
-    }
-    else
-        noUsersExtracted(root);
-
-    // Step 9: Cleanup
-    cleanUp(parser, root, users);
+    cout << "\n" << string(70, '=') << endl;
+    cout << "ALL TESTS COMPLETED" << endl;
+    cout << string(70, '=') << endl;*/
 
     return 0;
 }
