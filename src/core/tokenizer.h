@@ -1,3 +1,6 @@
+#ifndef TOKENIZER_H
+#define TOKENIZER_H
+
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -54,6 +57,7 @@ public:
     TokenType getType() const;
     string getTypeName() const;
     string getValue() const;
+    int getLineNumber() const;
 
     void print();
 };
@@ -93,3 +97,5 @@ string getTokenTypeName(TokenType type);
 
 // Trimming front and end spaces
 void trim(string &buffer);
+
+#endif // TOKENIZER_H

@@ -28,6 +28,8 @@ set(CORE_SOURCES
     src/core/level1/verify.cpp
     src/core/level1/xml_reader.cpp
     src/core/level1/xml_to_json.cpp
+    src/core/level1/fix.cpp
+    src/core/level1/fix.h
     src/core/level1/compression.h
     src/core/level1/format.h
     src/core/level1/minify.h
