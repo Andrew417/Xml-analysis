@@ -24,6 +24,19 @@ bool writeFile(const string &filename, const string &content)
     return file.good();
 }
 
+void addPath(string &inputfile, string &outfile)
+{
+    // If user provided only filenames (no path or drive), default to resources/data/
+    if (inputfile.find_first_of("/\\:") == string::npos)
+    {
+        inputfile = "resources/data/" + inputfile;
+    }
+    if (outfile.find_first_of("/\\:") == string::npos)
+    {
+        outfile = "resources/data/" + outfile;
+    }
+}
+
 CLIManager::CLIManager()
 {
     operations["mini"] = [](string &input, string &output, bool fix)
@@ -111,16 +124,42 @@ CLIManager::CLIManager()
 
     operations["compress"] = [](string &input, string &output, bool fix)
     {
+        addPath(input, output);
         Compression::store(input, output);
-        cout << "Compression completed.\n";
-        return true;
+        // Report only compressed file size
+        ifstream fin(output, ios::binary | ios::ate);
+        if (fin.is_open())
+        {
+            auto size = fin.tellg();
+            fin.close();
+            cout << "compressed file size is " << size << "\n";
+            return true;
+        }
+        else
+        {
+            cerr << "compressed file not found: " << output << endl;
+            return false;
+        }
     };
 
     operations["decompress"] = [](string &input, string &output, bool fix)
     {
+        addPath(input, output);
         Compression::load(input, output);
-        cout << "Decompression completed.\n";
-        return true;
+        // Report only decompressed file size
+        ifstream fin(output, ios::binary | ios::ate);
+        if (fin.is_open())
+        {
+            auto size = fin.tellg();
+            fin.close();
+            cout << "decompressed file size is " << size << "\n";
+            return true;
+        }
+        else
+        {
+            cerr << "decompressed file not found: " << output << endl;
+            return false;
+        }
     };
 }
 

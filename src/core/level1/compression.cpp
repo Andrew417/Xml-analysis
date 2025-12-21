@@ -10,6 +10,9 @@ const string DATA_PATH = "resources/data/";
 
 string getFilePath(const string &fileName)
 {
+    // If caller passed a path (contains a slash or drive letter), use it as-is.
+    if (fileName.find_first_of("/\\:") != string::npos)
+        return fileName;
     return DATA_PATH + fileName;
 }
 
@@ -68,7 +71,7 @@ string Compression::replacePair(const string &minified, const string &pair, char
     return afterReplacement;
 }
 
-string Compression::compress(const string &input) 
+string Compression::compress(const string &input)
 {
     dictionary.clear();
     string result = input;
@@ -78,24 +81,24 @@ string Compression::compress(const string &input)
     {
         auto pairs = countingPair(result);
 
-        if (pairs.empty()) break;
+        if (pairs.empty())
+            break;
 
         string mostCommon = mostCommonPair(pairs);
         int count = pairs[mostCommon];
-        if (count < 4) break;
+        if (count < 4)
+            break;
 
         result = replacePair(result, mostCommon, nextSymbol);
         dictionary.insert({nextSymbol, mostCommon});
 
-        cout << "Symbol " << (int)nextSymbol 
-          << " = \"" << mostCommon << "\" (appeared " << count << " times)" 
-          << endl;
-          
+        // debug print removed
+
         nextSymbol++;
     }
 
-    //cout << "Compressed size: " << result.length() << " bytes" << endl;
-    //cout << "Dictionary entries: " << dictionary.size() << endl;
+    // cout << "Compressed size: " << result.length() << " bytes" << endl;
+    // cout << "Dictionary entries: " << dictionary.size() << endl;
 
     return result;
 }
@@ -106,8 +109,10 @@ string Compression::decompress(const string &compressed)
 
     // 1. Find the highest replacement symbol used. (Logic is correct)
     unsigned char maxSymbol = 127;
-    for (const auto& entry : dictionary) {
-        if (entry.first > maxSymbol) {
+    for (const auto &entry : dictionary)
+    {
+        if (entry.first > maxSymbol)
+        {
             maxSymbol = entry.first;
         }
     }
@@ -119,14 +124,14 @@ string Compression::decompress(const string &compressed)
     {
         // Lookup the current symbol in the dictionary
         auto it = dictionary.find(symbol);
-        
+
         if (it != dictionary.end())
         {
-            const string& pair = it->second;
-            
+            const string &pair = it->second;
+
             // Create a search string for the symbol (must cast back to char)
-            string symbol_str(1, (char)symbol); 
-            
+            string symbol_str(1, (char)symbol);
+
             size_t pos = result.find(symbol_str, 0);
 
             // Replace all occurrences of the symbol
@@ -134,18 +139,21 @@ string Compression::decompress(const string &compressed)
             {
                 // Replace the 1-character symbol with the 2-character pair
                 result.replace(pos, 1, pair);
-                
+
                 // Continue searching *after* the newly inserted pair
                 // This ensures we don't accidentally match the new pair itself in the current iteration,
                 // but correctly find the next symbol instance.
-                pos = result.find(symbol_str, pos + pair.length()); 
+                pos = result.find(symbol_str, pos + pair.length());
             }
         }
-        
+
         // Decrement symbol and check stop condition
-        if (symbol == 128) {
+        if (symbol == 128)
+        {
             processing = false;
-        } else {
+        }
+        else
+        {
             symbol--;
         }
     }
@@ -153,45 +161,67 @@ string Compression::decompress(const string &compressed)
     return result;
 }
 
-void Compression::store(const string &inputXml, const string &outputComp) {
-    ifstream inputFile(getFilePath(inputXml));
+void Compression::store(const string &inputXml, const string &outputComp)
+{
+    string inPath = getFilePath(inputXml);
+    ifstream inputFile(inPath, ios::binary);
+    if (!inputFile.is_open())
+    {
+        cerr << "Compression::store: cannot open input file: " << inPath << endl;
+        return;
+    }
     stringstream buffer;
     buffer << inputFile.rdbuf();
     string minifiedContent = minifyXML(buffer.str());
     string compressedContent = compress(minifiedContent);
 
-    ofstream outputFile(getFilePath(outputComp), ios::binary | ios::trunc);
+    string outPath = getFilePath(outputComp);
+    ofstream outputFile(outPath, ios::binary | ios::trunc);
+    if (!outputFile.is_open())
+    {
+        cerr << "Compression::store: cannot open output file: " << outPath << endl;
+        return;
+    }
 
     uint32_t dict_size = dictionary.size();
-    outputFile.write(reinterpret_cast<const char*>(&dict_size), sizeof(dict_size));
+    outputFile.write(reinterpret_cast<const char *>(&dict_size), sizeof(dict_size));
 
-    for (auto &entry : dictionary) {
+    for (auto &entry : dictionary)
+    {
         unsigned char key = entry.first;
         uint32_t value_len = entry.second.size();
-        outputFile.write(reinterpret_cast<const char*>(&key), sizeof(key));
-        outputFile.write(reinterpret_cast<const char*>(&value_len), sizeof(value_len));
+        outputFile.write(reinterpret_cast<const char *>(&key), sizeof(key));
+        outputFile.write(reinterpret_cast<const char *>(&value_len), sizeof(value_len));
         outputFile.write(entry.second.data(), value_len);
     }
 
     uint32_t compressed_len = compressedContent.size();
-    outputFile.write(reinterpret_cast<const char*>(&compressed_len), sizeof(compressed_len));
+    outputFile.write(reinterpret_cast<const char *>(&compressed_len), sizeof(compressed_len));
     outputFile.write(compressedContent.data(), compressed_len);
 
     outputFile.close();
 }
 
-void Compression::load(const string &inputComp, const string &outputXml) {
-    ifstream inputFile(getFilePath(inputComp), ios::binary);
+void Compression::load(const string &inputComp, const string &outputXml)
+{
+    string compPath = getFilePath(inputComp);
+    ifstream inputFile(compPath, ios::binary);
+    if (!inputFile.is_open())
+    {
+        cerr << "Compression::load: cannot open compressed file: " << compPath << endl;
+        return;
+    }
     dictionary.clear();
 
     uint32_t dict_size;
-    inputFile.read(reinterpret_cast<char*>(&dict_size), sizeof(dict_size));
+    inputFile.read(reinterpret_cast<char *>(&dict_size), sizeof(dict_size));
 
-    for (uint32_t i = 0; i < dict_size; i++) {
+    for (uint32_t i = 0; i < dict_size; i++)
+    {
         unsigned char key;
         uint32_t value_len;
-        inputFile.read(reinterpret_cast<char*>(&key), sizeof(key));
-        inputFile.read(reinterpret_cast<char*>(&value_len), sizeof(value_len));
+        inputFile.read(reinterpret_cast<char *>(&key), sizeof(key));
+        inputFile.read(reinterpret_cast<char *>(&value_len), sizeof(value_len));
 
         string value;
         value.resize(value_len);
@@ -200,7 +230,7 @@ void Compression::load(const string &inputComp, const string &outputXml) {
     }
 
     uint32_t compressed_len;
-    inputFile.read(reinterpret_cast<char*>(&compressed_len), sizeof(compressed_len));
+    inputFile.read(reinterpret_cast<char *>(&compressed_len), sizeof(compressed_len));
 
     string compressedContent;
     compressedContent.resize(compressed_len);
@@ -209,9 +239,13 @@ void Compression::load(const string &inputComp, const string &outputXml) {
 
     string decompressedContent = decompress(compressedContent);
 
-    ofstream outputFile(getFilePath(outputXml));
+    string outPath = getFilePath(outputXml);
+    ofstream outputFile(outPath);
+    if (!outputFile.is_open())
+    {
+        cerr << "Compression::load: cannot open output file: " << outPath << endl;
+        return;
+    }
     outputFile << decompressedContent;
     outputFile.close();
 }
-
-
