@@ -2,11 +2,16 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QMessageBox>
 #include "../core/level1/minify.h"
 
 // Formatting and JSON conversion utilities
 #include "../core/level1/format.h"
 #include "../core/level1/xml_to_json.h"
+#include "../core/level1/compression.h"
+#include "../core/level1/fix.h"
+#include "../core/level1/verify.h"
+#include "../core/level2/graph.h"
 #include "../core/parser.h"
 #include "../core/tokenizer.h"
 
@@ -33,6 +38,11 @@ private slots:
     void onExport();
     void onFormat();
     void onXmlToJson();
+    void onCompress();
+    void onDecompress();
+    void onFix();
+    void onGraph();
+    void onSearch();
 
 private:
     Ui::MainWindow *ui;

@@ -411,8 +411,8 @@ int main()
     // character to replace the most frequent pair , should be non used in the file
     unsigned char c = 128;
 
-    // testing compression
-    CompressionTest test1(minifiedFile, c);
+    // // testing compression
+    // CompressionTest test1(minifiedFile, c);
     // === Test Minifier ===
 
     // ===============================================

@@ -77,14 +77,7 @@ void XmlFormatter::formatNode(NodeClass *node,
     // Add opening tag
     result += indent + "<" + tagName;
 
-    // Add attributes if any
-    auto attributes = node->getAttributes();
-    if (!attributes.empty())
-    {
-        result += " " + formatAttributes(attributes);
-    }
-
-    // Check content
+        // Check content
     string nodeText = node->getText();
     vector<NodeClass *> children = node->getChildren();
     bool hasText = !nodeText.empty();
