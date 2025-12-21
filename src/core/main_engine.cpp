@@ -441,6 +441,8 @@ int main()
 
     Parser parser(tokens); // 3) Parse into tree
     NodeClass *root = parser.parse();
+    if (root)
+        cout << "Root tag: " << root->getTag() << endl;
 
     cout << "---- DFS Tree ----" << endl;
     // dfsPrint(root); // 4) DFS Print the tree
@@ -461,21 +463,20 @@ int main()
     bool isValid = checker.verify();
     checker.printErrors();
     // ======================================
+    cout << "Number of tokens: " << tokens.size() << endl;
 
-    /*cout << string(70, '=') << endl;
-    cout << "XML VERIFIER TEST SUITE" << endl;
-    cout << "Comprehensive testing of verify() functionality" << endl;
-    cout << string(70, '=') << endl;
-
-    // Run the comprehensive test suite
-    runComprehensiveTestSuite();
+    // Step 6: Extract users from the tree
+    cout << "\n===== Extracting Users =====" << endl;
+    vector<UserNode *> users = extractUsersFromTree(root);
 
     // Run specific functionality tests
     testSpecificFunctionality();
 
-    cout << "\n" << string(70, '=') << endl;
+    cout << "\n"
+         << string(70, '=') << endl;
     cout << "ALL TESTS COMPLETED" << endl;
-    cout << string(70, '=') << endl;*/
+    cout << string(70, '=') << endl;
+    */
 
-    return 0;
+        return 0;
 }
