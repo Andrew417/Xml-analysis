@@ -378,6 +378,16 @@ void testNetworkAnalysis(Graph &socialNetwork)
     cout << string(60, '=') << endl;
 }
 
+// === Cleanup ===
+void cleanUp(Parser parser, NodeClass *root, vector<UserNode *> users)
+{
+    cout << "\n===== Cleanup =====" << endl;
+    parser.deleteTree(root);
+    cleanupUsers(users);
+
+    cout << "Cleanup complete. Program finished successfully!" << endl;
+}
+
 // ========== Main Function ==========
 
 int main()
@@ -387,48 +397,19 @@ int main()
 
     // Step 1: Read the XML file
     string inputFile = readXmlFile("resources/data/input_sample.xml");
-    if (inputFile.empty())
-    {
-        cerr << "Error: Could not read XML file!" << endl;
-        return 1;
-    }
-
-    cout << "Successfully read XML file." << endl;
-    cout << "File size: " << inputFile.length() << " characters" << endl
-         << endl;
-
-    // Step 2: Minify the XML (optional)
-    string outputFile = "resources/data/Minified_output.xml";
-    string minified_file = minifyXMLFile("resources/data/input_sample.xml", outputFile);
-    cout << "Minified XML saved to: " << minified_file << endl
-         << endl;
+    cout << "File size: " << inputFile.length() << " characters" << endl;
+    cout << endl;
 
     // Step 3: Tokenize
     Tokenizer tokenizer(inputFile);
     vector<Token> tokens = tokenizer.getOutputVector();
-
-    cout << "Tokenization complete." << endl;
     cout << "Number of tokens: " << tokens.size() << endl;
-
-    // Optional: Print first 10 tokens for verification
-    cout << "First 10 tokens:" << endl;
-    for (int i = 0; i < min(10, (int)tokens.size()); i++)
-        tokens[i].print();
-
-    cout << endl;
 
     // Step 4: Parse into tree
     Parser parser(tokens);
     NodeClass *root = parser.parse();
-
-    if (!root)
-    {
-        cerr << "Error: Parsing failed!" << endl;
-        return 1;
-    }
-
-    cout << "Parsing successful!" << endl;
-    cout << "Root tag: " << root->getTag() << endl;
+    if (root)
+        cout << "Root tag: " << root->getTag() << endl;
 
     // Step 6: Extract users from the tree
     cout << "\n===== Extracting Users =====" << endl;
@@ -438,31 +419,18 @@ int main()
     debugUserExtraction(users);
 
     // === Step 8: Display extracted users ===
-    cout << endl
-         << "===== Extracted User Information =====" << endl;
+    cout << "\n===== Extracted User Information =====" << endl;
 
-    if (users.empty())
-    {
-        noUsersExtracted(root);
-    }
-    else
+    if (!users.empty())
     {
         Graph socialNetwork = displayExtractedUsers(users);
         testNetworkAnalysis(socialNetwork);
     }
+    else
+        noUsersExtracted(root);
 
-    // Step 10: Cleanup
-    cout << endl
-         << "===== Cleanup =====" << endl;
-    parser.deleteTree(root);
-
-    if (!users.empty())
-    {
-        // Clean up users
-        cleanupUsers(users);
-    }
-
-    cout << "Cleanup complete. Program finished successfully!" << endl;
+    // Step 9: Cleanup
+    cleanUp(parser, root, users);
 
     return 0;
 }
