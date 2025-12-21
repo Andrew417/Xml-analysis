@@ -432,8 +432,8 @@ int main()
     // tokenizer.print();
     // cout << endl;
 
-    Parser *parser = new Parser(tokens); // 3) Parse into tree
-    NodeClass *root = parser->parse();
+    Parser parser(tokens); // 3) Parse into tree
+    NodeClass *root = parser.parse();
 
     cout << "---- DFS Tree ----" << endl;
     // dfsPrint(root); // 4) DFS Print the tree
