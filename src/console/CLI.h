@@ -4,10 +4,11 @@
 #include <string>
 #include <map>
 #include <functional>
+#include <vector>
 
 using namespace std;
 
-using OperationHandler = function<bool(string&, string&, bool)>;
+using OperationHandler = function<int(int argc, char* argv[])>;
 
 class CLIManager {
 private:

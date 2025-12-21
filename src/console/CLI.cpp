@@ -2,18 +2,29 @@
 #include "minify.h"
 #include "xml_to_json.h"
 #include "compression.h"
-#include "..\src\core\level1\format.h"
+#include "..\src\core\level1\format.h" 
 #include "verify.h"
 #include "tokenizer.h"
 #include "parser.h"
 #include "fix.h"
+
+// level 2 stuff
+#include "graph.h"
+#include "network_analysis.h"
+#include "UserNode.hpp"
+#include "xml_extractor.hpp" 
+
 #include <fstream>
+#include <iostream>
+#include <vector>
+#include <sstream>
 
 using namespace std;
 
 string readFile(const string &filename)
 {
     ifstream file(filename);
+    if (!file.is_open()) return "";
     return string((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
 }
 
@@ -26,175 +37,377 @@ bool writeFile(const string &filename, const string &content)
 
 void addPath(string &inputfile, string &outfile)
 {
-    // If user provided only filenames (no path or drive), default to resources/data/
-    if (inputfile.find_first_of("/\\:") == string::npos)
-    {
+    // if no path provided, assume it's in the data folder
+    if (!inputfile.empty() && inputfile.find_first_of("/\\:") == string::npos)
         inputfile = "resources/data/" + inputfile;
-    }
-    if (outfile.find_first_of("/\\:") == string::npos)
-    {
+    
+    if (!outfile.empty() && outfile.find_first_of("/\\:") == string::npos)
         outfile = "resources/data/" + outfile;
+}
+
+string getArg(int argc, char* argv[], const string& flag) {
+    for (int i = 0; i < argc - 1; ++i) {
+        if (string(argv[i]) == flag) {
+            return string(argv[i + 1]);
+        }
     }
+    return "";
+}
+
+bool hasFlag(int argc, char* argv[], const string& flag) {
+    for (int i = 0; i < argc; ++i) {
+        if (string(argv[i]) == flag) return true;
+    }
+    return false;
+}
+
+// basicly split by comma
+vector<int> parseIds(const string& idString) {
+    vector<int> ids;
+    stringstream ss(idString);
+    string item;
+    while (getline(ss, item, ',')) {
+        try { ids.push_back(stoi(item)); } catch (...) {}
+    }
+    return ids;
+}
+
+Graph* buildGraphFromFile(const string& filename) {
+    string content = readFile(filename);
+    if (content.empty()) {
+        cerr << "Error: Could not read file " << filename << endl;
+        return nullptr;
+    }
+
+    Tokenizer tokenizer(content);
+    vector<Token> tokens = tokenizer.getOutputVector();
+
+    // parse tree
+    Parser parser(tokens); 
+    NodeClass* root = parser.parse(); 
+
+    if (!root) {
+        cerr << "Error: XML Parsing failed." << endl;
+        return nullptr;
+    }
+
+    // convert nodes to user
+    vector<UserNode*> users = getUsersFromXML(root);
+
+    parser.deleteTree(root);
+
+    if (users.empty()) {
+        cerr << "Error: No users extracted from file." << endl;
+        return nullptr;
+    }
+
+    // build graph
+    return new Graph(users);
 }
 
 CLIManager::CLIManager()
 {
-    operations["mini"] = [](string &input, string &output, bool fix)
+    // level 1 cmds
+
+    operations["mini"] = [](int argc, char* argv[])
     {
+        string input = getArg(argc, argv, "-i");
+        string output = getArg(argc, argv, "-o");
+        if (input.empty() || output.empty()) return 1;
+
+        addPath(input, output);
         bool result = minifyXMLFile(input, output);
-        if (result)
-            cout << "Minification completed successfully.\n";
-        else
-            cout << "Minification failed.\n";
-        return result;
+        
+        if (result) cout << "Minification completed successfully.\n";
+        else cout << "Minification failed.\n";
+        
+        return result ? 0 : 1;
     };
 
-    operations["format"] = [](string &input, string &output, bool fix)
+    operations["format"] = [](int argc, char* argv[])
     {
+        string input = getArg(argc, argv, "-i");
+        string output = getArg(argc, argv, "-o");
+        if (input.empty() || output.empty()) return 1;
+
+        addPath(input, output);
         string content = readFile(input);
+        if (content.empty()) return 1;
+
         string formatted = XmlFormatter::formatXmlString(content, 4);
         bool result = writeFile(output, formatted);
-        if (result)
-            cout << "Formatting completed successfully.\n";
-        else
-            cout << "Formatting failed.\n";
-        return result;
+        
+        if (result) cout << "Formatting completed successfully.\n";
+        return result ? 0 : 1;
     };
 
-    operations["verify"] = [](string &input, string &output, bool fix)
+    operations["verify"] = [](int argc, char* argv[])
     {
-        // Read input file
-        ifstream in(input);
-        if (!in.is_open())
-        {
-            cerr << "Error: cannot open input file: " << input << endl;
-            return false;
+        string input = getArg(argc, argv, "-i");
+        string output = getArg(argc, argv, "-o");
+        bool fix = hasFlag(argc, argv, "-f");
+
+        if (input.empty()) return 1;
+        
+        // making sure input path is good
+        string dummy = ""; 
+        addPath(input, dummy);
+        if(!output.empty()) { 
+            string temp = ""; 
+            addPath(temp, output); 
         }
-        string content((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
-        in.close();
+
+        string content = readFile(input);
+        if (content.empty()) return 1;
 
         Tokenizer tokenizer(content);
         vector<Token> tokens = tokenizer.getOutputVector();
         XMLChecker checker(tokens, content);
 
         bool isValid = checker.verify();
-        // If fix requested, produce fixed content and write to output
-        if (fix)
-        {
+
+        if (fix) {
             XMLFixer::fix(checker);
             string fixed = checker.getFixedContent();
-
-            string outPath = output;
-            if (outPath.empty())
-            {
-                // create default output in resources/data using input base name
+            
+            // autoname output file
+            if (output.empty()) {
                 size_t pos = input.find_last_of("/\\");
                 string base = (pos == string::npos) ? input : input.substr(pos + 1);
-                outPath = string("resources/data/") + base + string(".fixed.xml");
+                output = "resources/data/" + base + ".fixed.xml";
             }
-
-            bool ok = writeFile(outPath, fixed);
-            if (ok)
-                cout << "Fixed XML saved to: " << outPath << endl;
-            else
-                cerr << "Failed to save fixed XML to: " << outPath << endl;
-            return ok;
+            
+            bool ok = writeFile(output, fixed);
+            if (ok) cout << "Fixed XML saved to: " << output << endl;
+            return ok ? 0 : 1;
         }
 
-        // If not fixing and output provided, write the original content to output
-        if (!output.empty())
-            return writeFile(output, content);
+        if (isValid) cout << "XML is valid.\n";
+        else cout << "XML has errors.\n";
 
-        // If not fixing and no output specified, just return success (report already printed)
-        return true;
+        // save og content to output if ok
+        if (!output.empty()) writeFile(output, content);
+        
+        return isValid ? 0 : 1;
     };
 
-    operations["json"] = [](string &input, string &output, bool fix)
+    operations["json"] = [](int argc, char* argv[])
     {
-        // Call wrapper with file paths (wrapper reads the input file itself)
+        string input = getArg(argc, argv, "-i");
+        string output = getArg(argc, argv, "-o");
+        if (input.empty() || output.empty()) return 1;
+
+        addPath(input, output);
         string json = xmlToJsonWrapper(input, output);
-        if (json.empty())
-        {
-            cerr << "JSON conversion failed (could not read/parse input)." << endl;
-            return false;
-        }
-        cout << "JSON conversion completed. Output: " << output << endl;
-        return true;
+        
+        if (!json.empty()) cout << "JSON conversion completed.\n";
+        return !json.empty() ? 0 : 1;
     };
 
-    operations["compress"] = [](string &input, string &output, bool fix)
+    operations["compress"] = [](int argc, char* argv[])
     {
+        string input = getArg(argc, argv, "-i");
+        string output = getArg(argc, argv, "-o");
+        if (input.empty() || output.empty()) return 1;
+        
         addPath(input, output);
         Compression::store(input, output);
-        // Report only compressed file size
-        ifstream fin(output, ios::binary | ios::ate);
-        if (fin.is_open())
-        {
-            auto size = fin.tellg();
-            fin.close();
-            cout << "compressed file size is " << size << "\n";
-            return true;
-        }
-        else
-        {
-            cerr << "compressed file not found: " << output << endl;
-            return false;
-        }
+        cout << "Compression completed.\n";
+        return 0;
     };
 
-    operations["decompress"] = [](string &input, string &output, bool fix)
+    operations["decompress"] = [](int argc, char* argv[])
     {
+        string input = getArg(argc, argv, "-i");
+        string output = getArg(argc, argv, "-o");
+        if (input.empty() || output.empty()) return 1;
+        
         addPath(input, output);
         Compression::load(input, output);
-        // Report only decompressed file size
-        ifstream fin(output, ios::binary | ios::ate);
-        if (fin.is_open())
-        {
-            auto size = fin.tellg();
-            fin.close();
-            cout << "decompressed file size is " << size << "\n";
-            return true;
+        cout << "Decompression completed.\n";
+        return 0;
+    };
+
+    // level 2 cmds
+
+    operations["most_active"] = [](int argc, char* argv[]) {
+        string input = getArg(argc, argv, "-i");
+        if (input.empty()) { 
+            cout << "Usage: most_active -i <input_file>\n"; return 1; 
         }
-        else
-        {
-            cerr << "decompressed file not found: " << output << endl;
-            return false;
+
+        string dummy = ""; addPath(input, dummy);
+
+        Graph* graph = buildGraphFromFile(input);
+        if (!graph) return 1;
+
+        NetworkAnalysis analysis(graph);
+        UserNode* user = analysis.findMostActiveUser();
+
+        if (user) {
+            cout << "Most Active User:\n";
+            cout << "  Name: " << user->getName() << "\n";
+            cout << "  ID: " << user->getId() << "\n";
+            cout << "  Connections: " << analysis.getTotalDegree(user) << "\n";
+        } else {
+            cout << "No users found.\n";
         }
+
+        delete graph; 
+        return 0;
+    };
+
+    operations["most_influencer"] = [](int argc, char* argv[]) {
+        string input = getArg(argc, argv, "-i");
+        if (input.empty()) { 
+            cout << "Usage: most_influencer -i <input_file>\n"; return 1; 
+        }
+
+        string dummy = ""; addPath(input, dummy);
+
+        Graph* graph = buildGraphFromFile(input);
+        if (!graph) return 1;
+
+        NetworkAnalysis analysis(graph);
+        UserNode* user = analysis.findMostInfluentialUser();
+
+        if (user) {
+            cout << "Most Influential User:\n";
+            cout << "  Name: " << user->getName() << "\n";
+            cout << "  ID: " << user->getId() << "\n";
+            cout << "  Followers: " << analysis.getInDegree(user) << "\n";
+        } else {
+            cout << "No users found.\n";
+        }
+
+        delete graph;
+        return 0;
+    };
+
+    operations["mutual"] = [](int argc, char* argv[]) {
+        string input = getArg(argc, argv, "-i");
+        string idsStr = getArg(argc, argv, "-ids");
+        
+        if (input.empty() || idsStr.empty()) { 
+            cout << "Usage: mutual -i <file> -ids <id1,id2...>\n"; return 1; 
+        }
+
+        string dummy = ""; addPath(input, dummy);
+        vector<int> ids = parseIds(idsStr);
+
+        if (ids.size() < 2) {
+            cout << "Error: Need at least two IDs to find mutual followers.\n";
+            return 1;
+        }
+
+        Graph* graph = buildGraphFromFile(input);
+        if (!graph) return 1;
+
+        NetworkAnalysis analysis(graph);
+        vector<UserNode*> mutuals = analysis.findMutualFollowersForNUserIds(ids);
+
+        cout << "Mutual Followers for IDs (" << idsStr << "):\n";
+        if (mutuals.empty()) {
+            cout << "  No mutual followers found.\n";
+        } else {
+            for(const auto& u : mutuals) {
+                cout << "  - " << u->getName() << " (ID: " << u->getId() << ")\n";
+            }
+        }
+
+        delete graph;
+        return 0;
+    };
+
+    operations["suggest"] = [](int argc, char* argv[]) {
+        string input = getArg(argc, argv, "-i");
+        string idStr = getArg(argc, argv, "-id");
+
+        if (input.empty() || idStr.empty()) {
+            cout << "Usage: suggest -i <file> -id <id>\n"; return 1;
+        }
+
+        string dummy = ""; addPath(input, dummy);
+        int id = stoi(idStr);
+
+        Graph* graph = buildGraphFromFile(input);
+        if (!graph) return 1;
+
+        NetworkAnalysis analysis(graph);
+        // suggests friends of friends
+        vector<UserNode*> suggestions = analysis.suggestUsersToFollowById(id);
+
+        cout << "Suggestions for User ID " << id << ":\n";
+        if (suggestions.empty()) {
+            cout << "  No suggestions available.\n";
+        } else {
+            for(const auto& u : suggestions) {
+                cout << "  - " << u->getName() << " (ID: " << u->getId() << ")\n";
+            }
+        }
+
+        delete graph;
+        return 0;
+    };
+
+    operations["search"] = [](int argc, char* argv[]) {
+        string input = getArg(argc, argv, "-i");
+        string word = getArg(argc, argv, "-w");
+        string topic = getArg(argc, argv, "-t");
+
+        if (input.empty()) { 
+            cout << "Usage: search -i <file> [-w <word> | -t <topic>]\n"; return 1; 
+        }
+
+        string dummy = ""; addPath(input, dummy);
+        Graph* graph = buildGraphFromFile(input);
+        if (!graph) return 1;
+
+        vector<Post> results;
+
+        if (!word.empty()) {
+            cout << "Searching posts with word: '" << word << "'...\n";
+            results = graph->searchPostsByKeyword(word); 
+        } 
+        else if (!topic.empty()) {
+            cout << "Searching posts with topic: '" << topic << "'...\n";
+            results = graph->searchPostsByTopic(topic);
+        } 
+        else {
+            cout << "Error: Specify a word (-w) or topic (-t).\n";
+            delete graph;
+            return 1;
+        }
+
+        if (results.empty()) {
+            cout << "  No posts found.\n";
+        } else {
+            for (const auto& post : results) {
+                cout << "  Found Post: " << post.body << "\n";
+                if (!post.topic.empty()) cout << "   [Topic: " << post.topic << "]\n";
+                cout << "   ------------------\n";
+            }
+        }
+
+        delete graph;
+        return 0;
     };
 }
 
-int CLIManager::execute(int argc, char *argv[])
+int CLIManager::execute(int argc, char* argv[])
 {
-    // Flexible argument parsing: -i <input> [-o <output>] [-f]
-    if (argc < 2)
+    if (argc < 2) {
+        cout << "No command provided.\n";
         return 1;
-
+    }
+    
     string operation = argv[1];
-    string inputFile, outputFile;
-    bool fix = false;
-
-    for (int i = 2; i < argc; ++i)
-    {
-        string a = argv[i];
-        if (a == "-i" && i + 1 < argc)
-            inputFile = argv[++i];
-        else if (a == "-o" && i + 1 < argc)
-            outputFile = argv[++i];
-        else if (a == "-f")
-            fix = true;
-    }
-
-    // If user provided only filenames (no path or drive), default to resources/data/
-    if (!inputFile.empty() && inputFile.find_first_of("/\\:") == string::npos)
-        inputFile = "resources/data/" + inputFile;
-    if (!outputFile.empty() && outputFile.find_first_of("/\\:") == string::npos)
-        outputFile = "resources/data/" + outputFile;
-
     auto it = operations.find(operation);
-    if (it == operations.end())
-    {
+    
+    if (it == operations.end()) {
+        cout << "Unknown command: " << operation << "\n";
         return 1;
     }
-
-    return it->second(inputFile, outputFile, fix) ? 0 : 1;
+    
+    return it->second(argc, argv);
 }
