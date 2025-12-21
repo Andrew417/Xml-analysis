@@ -18,6 +18,8 @@
 
 using namespace std;
 
+string fixedfile = readXmlFile("resources/data/fixed.xml");
+
 // Simple DFS print function
 void dfsPrint(NodeClass *node, int depth = 0)
 {

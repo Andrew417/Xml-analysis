@@ -167,10 +167,6 @@ NodeClass *Parser::parse()
 
     if (!root)
         cerr << "Error: Parsing failed!" << endl;
-    else
-    {
-        cout << "Parsing successful!" << endl;
-    }
 
     return root;
 }

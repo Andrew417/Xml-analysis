@@ -11,97 +11,146 @@
 
 using namespace std;
 
-string readFile(const string& filename) {
+string readFile(const string &filename)
+{
     ifstream file(filename);
     return string((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
 }
 
-bool writeFile(const string& filename, const string& content) {
+bool writeFile(const string &filename, const string &content)
+{
     ofstream file(filename);
     file << content;
     return file.good();
 }
 
-CLIManager::CLIManager() {
-    // operations["mini"] = [](string& input, string& output, bool fix) {
-    //     // result = minifyXMLFile(input, output);
-    //     if (result) cout << "Minification completed successfully.\n";
-    //     else cout << "Minification failed.\n";
-    //     return result;
-    // };
-    
-    // operations["format"] = [](string& input, string& output, bool fix) {
-    //     string content = readFile(input);
-    //     string formatted = XmlFormatter::formatXmlString(content, 4);
-    //     bool result = writeFile(output, formatted);
-    //     if (result) cout << "Formatting completed successfully.\n";
-    //     else cout << "Formatting failed.\n";
-    //     return result;
-    // };
-    
-    operations["verify"] = [](string& input, string& output, bool fix) {
+CLIManager::CLIManager()
+{
+    operations["mini"] = [](string &input, string &output, bool fix)
+    {
+        bool result = minifyXMLFile(input, output);
+        if (result)
+            cout << "Minification completed successfully.\n";
+        else
+            cout << "Minification failed.\n";
+        return result;
+    };
+
+    operations["format"] = [](string &input, string &output, bool fix)
+    {
         string content = readFile(input);
+        string formatted = XmlFormatter::formatXmlString(content, 4);
+        bool result = writeFile(output, formatted);
+        if (result)
+            cout << "Formatting completed successfully.\n";
+        else
+            cout << "Formatting failed.\n";
+        return result;
+    };
+
+    operations["verify"] = [](string &input, string &output, bool fix)
+    {
+        // Read input file
+        ifstream in(input);
+        if (!in.is_open())
+        {
+            cerr << "Error: cannot open input file: " << input << endl;
+            return false;
+        }
+        string content((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
+        in.close();
+
         Tokenizer tokenizer(content);
         vector<Token> tokens = tokenizer.getOutputVector();
         XMLChecker checker(tokens, content);
-        
+
         bool isValid = checker.verify();
-        
-        if (!isValid && fix) {
+        // If fix requested, produce fixed content and write to output
+        if (fix)
+        {
             XMLFixer::fix(checker);
-            content = checker.getFixedContent();
-            cout << "XML fixed and saved.\n";
-        } else if (isValid) {
-            cout << "XML is valid.\n";
-        } else {
-            cout << "XML has errors.\n";
+            string fixed = checker.getFixedContent();
+
+            string outPath = output;
+            if (outPath.empty())
+            {
+                // create default output in resources/data using input base name
+                size_t pos = input.find_last_of("/\\");
+                string base = (pos == string::npos) ? input : input.substr(pos + 1);
+                outPath = string("resources/data/") + base + string(".fixed.xml");
+            }
+
+            bool ok = writeFile(outPath, fixed);
+            if (ok)
+                cout << "Fixed XML saved to: " << outPath << endl;
+            else
+                cerr << "Failed to save fixed XML to: " << outPath << endl;
+            return ok;
         }
-        
-        return writeFile(output, content);
+
+        // If not fixing and output provided, write the original content to output
+        if (!output.empty())
+            return writeFile(output, content);
+
+        // If not fixing and no output specified, just return success (report already printed)
+        return true;
     };
-    
-    operations["json"] = [](string& input, string& output, bool fix) {
+
+    operations["json"] = [](string &input, string &output, bool fix)
+    {
         string content = readFile(input);
         xmlToJsonWrapper(content, output);
         cout << "JSON conversion completed.\n";
         return true;
     };
-    
-    operations["compress"] = [](string& input, string& output, bool fix) {
+
+    operations["compress"] = [](string &input, string &output, bool fix)
+    {
         Compression::store(input, output);
         cout << "Compression completed.\n";
         return true;
     };
-    
-    operations["decompress"] = [](string& input, string& output, bool fix) {
+
+    operations["decompress"] = [](string &input, string &output, bool fix)
+    {
         Compression::load(input, output);
         cout << "Decompression completed.\n";
         return true;
     };
 }
 
-int CLIManager::execute(int argc, char* argv[]) {
-    if (argc != 6 && !(argc == 7 && string(argv[1]) == "verify" && string(argv[6]) == "-f")) {
+int CLIManager::execute(int argc, char *argv[])
+{
+    // Flexible argument parsing: -i <input> [-o <output>] [-f]
+    if (argc < 2)
         return 1;
-    }
-    
+
     string operation = argv[1];
     string inputFile, outputFile;
     bool fix = false;
-    
-    if (argc == 7) { // verify with -f
-        inputFile = argv[3];
-        outputFile = argv[5];
-        fix = true;
-    } else { // normal operations
-        inputFile = argv[3];
-        outputFile = argv[5];
+
+    for (int i = 2; i < argc; ++i)
+    {
+        string a = argv[i];
+        if (a == "-i" && i + 1 < argc)
+            inputFile = argv[++i];
+        else if (a == "-o" && i + 1 < argc)
+            outputFile = argv[++i];
+        else if (a == "-f")
+            fix = true;
     }
-    
+
+    // If user provided only filenames (no path or drive), default to resources/data/
+    if (!inputFile.empty() && inputFile.find_first_of("/\\:") == string::npos)
+        inputFile = "resources/data/" + inputFile;
+    if (!outputFile.empty() && outputFile.find_first_of("/\\:") == string::npos)
+        outputFile = "resources/data/" + outputFile;
+
     auto it = operations.find(operation);
-    if (it == operations.end()) {
+    if (it == operations.end())
+    {
         return 1;
     }
-    
+
     return it->second(inputFile, outputFile, fix) ? 0 : 1;
 }
