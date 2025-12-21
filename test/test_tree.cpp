@@ -1,53 +1,43 @@
 #include <bits/stdc++.h>
-#include "../src/core/parser.h"
+#include "test_tree.h"
 
 using namespace std;
 
 // Helper function to print the tree using DFS
-void dfsPrint(NodeClass *node, int indent = 0)
+void TestParser::dfsPrint(NodeClass *node, int indent = 0)
 {
     if (!node)
         return;
 
     // Print indentation
     for (int i = 0; i < indent; i++)
-    {
         cout << "  ";
-    }
 
     // Print tag and attributes
     cout << "<" << node->getTag();
-    for (auto &attr : node->getAttributes())
-    {
-        cout << " " << attr.first << "=\"" << attr.second << "\"";
-    }
     cout << ">";
 
     // Print text if exists
     if (!node->getText().empty())
-    {
         cout << " " << node->getText();
-    }
+
     cout << endl;
 
     // Recursively print children
     for (auto child : node->getChildren())
-    {
         dfsPrint(child, indent + 1);
-    }
 
     // Print closing tag
     for (int i = 0; i < indent; i++)
-    {
         cout << "  ";
-    }
+
     cout << "</" << node->getTag() << ">" << endl;
 }
 
 // ============== Test Functions ==============
 
 // Test 1: Simple XML
-bool testSimpleXML()
+bool TestParser::testSimpleXML()
 {
     cout << "=== Test 1: Simple XML ===" << endl;
 
@@ -71,9 +61,7 @@ bool testSimpleXML()
             passed = passed && (children[0]->getText() == "Hello World");
         }
         else
-        {
             passed = false;
-        }
 
         cout << "Parsed Tree:" << endl;
         dfsPrint(root);
@@ -86,48 +74,8 @@ bool testSimpleXML()
     return passed;
 }
 
-// // Test 2: XML with Attributes
-// bool testXMLWithAttributes()
-// {
-//     cout << "=== Test 2: XML with Attributes ===" << endl;
-
-//     string xmlInput = "<user id=\"123\" name=\"John\"><email>john@example.com</email></user>";
-
-//     Tokenizer tokenizer(xmlInput);
-//     vector<Token> tokens = tokenizer.getOutputVector();
-
-//     Parser parser(tokens);
-//     NodeClass *root = parser.parse();
-
-//     bool passed = false;
-//     if (root)
-//     {
-//         passed = (root->getTag() == "user");
-
-//         vector<pair<string, string>> attrs = root->getAttributes();
-//         bool hasId = false, hasName = false;
-//         for (auto &attr : attrs)
-//         {
-//             if (attr.first == "id" && attr.second == "123")
-//                 hasId = true;
-//             if (attr.first == "name" && attr.second == "John")
-//                 hasName = true;
-//         }
-//         passed = passed && hasId && hasName;
-
-//         cout << "Parsed Tree:" << endl;
-//         dfsPrint(root);
-//     }
-
-//     parser.deleteTree(root);
-
-//     cout << "Result: " << (passed ? "PASSED" : "FAILED") << endl;
-//     cout << endl;
-//     return passed;
-// }
-
 // Test 3: Nested XML
-bool testNestedXML()
+bool TestParser::testNestedXML()
 {
     cout << "=== Test 3: Nested XML ===" << endl;
 
@@ -163,7 +111,7 @@ bool testNestedXML()
 }
 
 // Test 4: Multiple Siblings
-bool testMultipleSiblings()
+bool TestParser::testMultipleSiblings()
 {
     cout << "=== Test 4: Multiple Siblings ===" << endl;
 
@@ -203,7 +151,7 @@ bool testMultipleSiblings()
 }
 
 // Test 5: Empty Element
-bool testEmptyElement()
+bool TestParser::testEmptyElement()
 {
     cout << "=== Test 5: Empty Element ===" << endl;
 
@@ -234,7 +182,7 @@ bool testEmptyElement()
 }
 
 // Test 6: From File
-bool testFromFile(const string &filename)
+bool TestParser::testFromFile(const string &filename)
 {
     cout << "=== Test 6: From File ===" << endl;
 
@@ -274,7 +222,7 @@ bool testFromFile(const string &filename)
 }
 
 // Run all tests and return summary
-void runAllParserTests()
+void TestParser::runAllParserTests()
 {
     cout << "========================================" << endl;
     cout << "       PARSER TEST SUITE" << endl;
@@ -312,12 +260,9 @@ void runAllParserTests()
     cout << "Passed: " << passedTests << "/" << totalTests << endl;
 
     if (passedTests == totalTests)
-    {
         cout << "All tests PASSED!" << endl;
-    }
     else
-    {
         cout << "Some tests FAILED!" << endl;
-    }
+    
     cout << "========================================" << endl;
 }

@@ -81,6 +81,7 @@ public:
     Tokenizer(string inputFile)
     {
         this->inputFile = inputFile;
+        cout << "Tokenization complete." << endl;
     }
 
     // Insert deconstructor & copy constructor
@@ -98,4 +99,4 @@ string getTokenTypeName(TokenType type);
 // Trimming front and end spaces
 void trim(string &buffer);
 
-#endif // TOKENIZER_H
+#endif
