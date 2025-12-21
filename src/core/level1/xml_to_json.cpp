@@ -245,19 +245,30 @@ string convertXmlToJson(NodeClass *root, int indentSize)
     return out.str();
 }
 
-void xmlToJsonWrapper(string &input, string &out)
+string xmlToJsonWrapper(std::string &inputPath, std::string &outputPath)
 {
-    // Parse the XML input
-    Tokenizer tokenizer(input);
-    vector<Token> tokens = tokenizer.getOutputVector();
+    // Read XML file
+    std::ifstream inFile(inputPath);
+    if (!inFile.is_open())
+        return "";
+
+    std::stringstream buffer;
+    buffer << inFile.rdbuf();
+    std::string xmlContent = buffer.str();
+    inFile.close();
+
+    // Parse the XML content
+    Tokenizer tokenizer(xmlContent);
+    std::vector<Token> tokens = tokenizer.getOutputVector();
     Parser parser(tokens);
     NodeClass *root = parser.parse();
+    std::string content = convertXmlToJson(root, 2);
 
-    ofstream jsonFile(out);
-    jsonFile << convertXmlToJson(root, 2);
-
+    // Write JSON file
+    std::ofstream jsonFile(outputPath);
+    jsonFile << content;
     jsonFile.close();
 
-    // Clean up
     parser.deleteTree(root);
+    return content;
 }

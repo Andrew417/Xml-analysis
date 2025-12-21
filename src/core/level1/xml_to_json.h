@@ -10,6 +10,6 @@
 
 std::string convertXmlToJson(NodeClass *root, int indentSize = 2);
 
-void xmlToJsonWrapper(std::string &input, std::string &out);
+std::string xmlToJsonWrapper(std::string &input, std::string &out);
 
 #endif
