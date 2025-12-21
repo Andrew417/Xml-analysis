@@ -10,7 +10,7 @@ NodeClass::NodeClass(string tag)
     text = "";
 }
 
-void NodeClass::addChild(NodeClass * child)
+void NodeClass::addChild(NodeClass *child)
 {
     children.push_back(child);
 }
@@ -24,7 +24,6 @@ string NodeClass::getTag()
 {
     return tag;
 }
-
 
 vector<NodeClass *> NodeClass::getChildren()
 {
@@ -43,7 +42,7 @@ void NodeClass::print(int indent)
         cout << "  "; // printing spaces for indentation
     }
 
-    cout << "<" << tag;  // tag opening
+    cout << "<" << tag; // tag opening
 
     cout << ">" << endl; // close the tag opening
 
@@ -120,9 +119,8 @@ NodeClass *Parser::parseElement()
     NodeClass *node = new NodeClass(getCurrentToken().getValue());
     advance();
 
-
-    //for parsing the content(children or text)
-    while(!(getCurrentToken().getType() == TagClose && getCurrentToken().getValue() == node -> getTag()))
+    // for parsing the content(children or text)
+    while (!(getCurrentToken().getType() == TagClose && getCurrentToken().getValue() == node->getTag()))
     {
         if (getCurrentToken().getType() == TagName)
         {
@@ -166,5 +164,13 @@ NodeClass *Parser::parse()
 
     root = parseElement();
     expect(EndOfFile);
+
+    if (!root)
+        cerr << "Error: Parsing failed!" << endl;
+    else
+    {
+        cout << "Parsing successful!" << endl;
+    }
+
     return root;
 }
