@@ -1,5 +1,5 @@
-#ifndef TOKENIZER_H  // ADD THIS LINE
-#define TOKENIZER_H  // ADD THIS LINE
+#ifndef TOKENIZER_H // ADD THIS LINE
+#define TOKENIZER_H // ADD THIS LINE
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -81,6 +81,7 @@ public:
     Tokenizer(string inputFile)
     {
         this->inputFile = inputFile;
+        cout << "Tokenization complete." << endl;
     }
 
     // Insert deconstructor & copy constructor
@@ -97,4 +98,4 @@ string getTokenTypeName(TokenType type);
 
 // Trimming front and end spaces
 void trim(string &buffer);
-#endif // TOKENIZER_H  // ADD THIS LINE
+#endif // TOKENIZER_H
