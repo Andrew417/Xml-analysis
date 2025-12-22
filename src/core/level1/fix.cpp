@@ -1,23 +1,23 @@
 #include "fix.h"
 #include "verify.h"
 #include <iostream>
+#include "format.h"
 
 using namespace std;
 
 /***************************************
  * FIX PHASE
  **************************************/
-void XMLFixer::fix(XMLChecker& checker)
+// Helper to pretty-format XML using XmlFormatter
+static string formatXml(const string &xml)
 {
-    // First check if XML is already valid
-    bool isValid = checker.errors.empty();
-    if (isValid) {
-        // If no errors, keep original content or reconstructed valid content
-        checker.fixedContent = checker.originalContent;
-        cout << "XML is already valid. No fixes applied." << endl;
-        return;
-    }
-    
+    if (xml.empty())
+        return xml;
+    return XmlFormatter::formatXmlString(xml, 4);
+}
+
+void XMLFixer::fix(XMLChecker &checker)
+{
     checker.fixedContent.clear();
     vector<string> stack; // only tag names needed for reconstruction
 
@@ -32,6 +32,59 @@ void XMLFixer::fix(XMLChecker& checker)
         if (t == TagName)
         {
             string tag = checker.tokens[i].getValue();
+            // Helper: find index of name in stack
+            auto findInStack = [&](const string &name) -> int
+            {
+                for (int k = (int)stack.size() - 1; k >= 0; --k)
+                    if (stack[k] == name)
+                        return k;
+                return -1;
+            };
+
+            // If opening followers and it's not directly under a user, close up to user
+            if (tag == "followers")
+            {
+                int idx = findInStack("user");
+                if (idx != -1 && idx != (int)stack.size() - 1)
+                {
+                    while (!stack.empty() && stack.back() != "user")
+                    {
+                        checker.fixedContent += "</" + stack.back() + ">";
+                        stack.pop_back();
+                    }
+                }
+            }
+
+            // If opening a post but no posts container exists, create one under the user
+            if (tag == "post")
+            {
+                int idx = findInStack("posts");
+                if (idx == -1)
+                {
+                    if (!stack.empty() && stack.back() == "user")
+                    {
+                        checker.fixedContent += "<posts>";
+                        stack.push_back("posts");
+                    }
+                }
+                else if (idx != (int)stack.size() - 1)
+                {
+                    while (!stack.empty() && stack.back() != "posts")
+                    {
+                        checker.fixedContent += "</" + stack.back() + ">";
+                        stack.pop_back();
+                    }
+                }
+            }
+
+            // If we encounter a body or topics tag directly under <posts>,
+            // ensure there is a <post> wrapper opened.
+            if ((tag == "body" || tag == "topics") && !stack.empty() && stack.back() == "posts")
+            {
+                checker.fixedContent += "<post>";
+                stack.push_back("post");
+            }
+
             stack.push_back(tag);
 
             // collect attributes
@@ -87,7 +140,6 @@ void XMLFixer::fix(XMLChecker& checker)
         else if (t == TagClose)
         {
             string closing = checker.tokens[i].getValue();
-
             if (stack.empty())
             {
                 // unexpected → skip it
@@ -98,9 +150,18 @@ void XMLFixer::fix(XMLChecker& checker)
 
             if (expected != closing)
             {
-                // replace wrong closing tag
+                // close the expected tag first
                 checker.fixedContent += "</" + expected + ">";
                 stack.pop_back();
+
+                // if after popping the expected tag the next on stack matches closing,
+                // emit that closing as well (handles missing wrapper cases)
+                if (!stack.empty() && stack.back() == closing)
+                {
+                    checker.fixedContent += "</" + closing + ">";
+                    stack.pop_back();
+                }
+                // otherwise skip emitting this unexpected closing
             }
             else
             {
@@ -118,7 +179,7 @@ void XMLFixer::fix(XMLChecker& checker)
         /************ ORPHAN ATTRIBUTES ************/
         else if (t == AttributeName || t == AttributeValue)
         {
-            // Skip orphan attributes - they shouldn't appear outside tags
+            // orphan attributes outside tags — ignore
             continue;
         }
     }
@@ -129,4 +190,6 @@ void XMLFixer::fix(XMLChecker& checker)
         checker.fixedContent += "</" + stack.back() + ">";
         stack.pop_back();
     }
+    // Format the fixed content for readability
+    checker.fixedContent = formatXml(checker.fixedContent);
 }

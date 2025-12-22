@@ -2,6 +2,7 @@
 #include "level1/compression.h"
 #include "compression.h"
 #include "minify.h"
+#include "format.h"
 
 using namespace std;
 
@@ -10,6 +11,9 @@ const string DATA_PATH = "resources/data/";
 
 string getFilePath(const string &fileName)
 {
+    // if it's already a full path, just use it
+    if (fileName.find_first_of("/\\:") != string::npos)
+        return fileName;
     return DATA_PATH + fileName;
 }
 
@@ -17,17 +21,11 @@ unordered_map<string, int> Compression::countingPair(const string &minified)
 {
     unordered_map<string, int> pairCount;
 
-    // Count pairs like for the word <user>: <u = 1, se = 1, r> = 1;
+    // count pairs like for the word <user>: <u = 1, se = 1, r> = 1
     for (size_t i = 0; i + 1 < minified.length(); i += 1)
     {
         pairCount[minified.substr(i, 2)]++;
     }
-
-    // Debugging: to check the output
-    // for (const auto &pair : pairCount)
-    // {
-    //     cout << pair.first << ": " << pair.second << endl;
-    // }
 
     return pairCount;
 }
@@ -45,7 +43,7 @@ string Compression::mostCommonPair(const unordered_map<string, int> &pairCount)
             highestPair = pair.first;
         }
     }
-    return highestPair; // if using pairs return {highestPair, highestCount};
+    return highestPair;
 }
 
 string Compression::replacePair(const string &minified, const string &pair, char replacement)
@@ -68,130 +66,198 @@ string Compression::replacePair(const string &minified, const string &pair, char
     return afterReplacement;
 }
 
-string Compression::compress(const string &input) 
+string Compression::compress(const string &input)
 {
     dictionary.clear();
-    string result = input;
+    string result = minifyXML(input);
+    
+    // start at one twenty eight to keep standard text safe
     unsigned char nextSymbol = 128;
 
     while (nextSymbol < 255)
     {
         auto pairs = countingPair(result);
 
-        if (pairs.empty()) break;
+        if (pairs.empty())
+            break;
 
         string mostCommon = mostCommonPair(pairs);
         int count = pairs[mostCommon];
-        if (count < 4) break;
+        
+        // not worth compressing if it appears less than four times
+        if (count < 4)
+            break;
 
         result = replacePair(result, mostCommon, nextSymbol);
         dictionary.insert({nextSymbol, mostCommon});
 
-        cout << "Symbol " << (int)nextSymbol 
-          << " = \"" << mostCommon << "\" (appeared " << count << " times)" 
-          << endl;
-          
         nextSymbol++;
     }
 
-    //cout << "Compressed size: " << result.length() << " bytes" << endl;
-    //cout << "Dictionary entries: " << dictionary.size() << endl;
-
     return result;
+}
+
+// helper to clean up messy whitespace between tags so the formatter doesn't choke
+static string trimBetweenTags(string xml)
+{
+    string cleaned = "";
+    size_t i = 0;
+    size_t len = xml.length();
+
+    while (i < len)
+    {
+        size_t tagStart = xml.find('<', i);
+        
+        if (tagStart == string::npos)
+        {
+            cleaned += xml.substr(i);
+            break;
+        }
+
+        // handle text content before the tag
+        if (tagStart > i)
+        {
+            string content = xml.substr(i, tagStart - i);
+            
+            // check for meaningful content
+            size_t first = content.find_first_not_of(" \t\n\r");
+            if (first != string::npos)
+            {
+                size_t last = content.find_last_not_of(" \t\n\r");
+                cleaned += content.substr(first, (last - first + 1));
+            }
+        }
+
+        size_t tagEnd = xml.find('>', tagStart);
+        if (tagEnd == string::npos)
+        {
+            cleaned += xml.substr(tagStart);
+            break;
+        }
+
+        cleaned += xml.substr(tagStart, (tagEnd - tagStart + 1));
+        
+        i = tagEnd + 1;
+    }
+    return cleaned;
 }
 
 string Compression::decompress(const string &compressed)
 {
     string result = compressed;
 
-    // 1. Find the highest replacement symbol used. (Logic is correct)
+    // find the highest symbol we used so we can start there
     unsigned char maxSymbol = 127;
-    for (const auto& entry : dictionary) {
-        if (entry.first > maxSymbol) {
+    for (const auto &entry : dictionary)
+    {
+        if (entry.first > maxSymbol)
+        {
             maxSymbol = entry.first;
         }
     }
 
-    // 2. Iterate backward, from the highest symbol down to 128 (Correct for hierarchical decompression)
+    // work backwards to handle symbols nested inside other symbols
     unsigned char symbol = maxSymbol;
     bool processing = true;
     while (processing)
     {
-        // Lookup the current symbol in the dictionary
         auto it = dictionary.find(symbol);
-        
+
         if (it != dictionary.end())
         {
-            const string& pair = it->second;
-            
-            // Create a search string for the symbol (must cast back to char)
-            string symbol_str(1, (char)symbol); 
-            
+            const string &pair = it->second;
+            string symbol_str(1, (char)symbol);
             size_t pos = result.find(symbol_str, 0);
 
-            // Replace all occurrences of the symbol
             while (pos != string::npos)
             {
-                // Replace the 1-character symbol with the 2-character pair
                 result.replace(pos, 1, pair);
-                
-                // Continue searching *after* the newly inserted pair
-                // This ensures we don't accidentally match the new pair itself in the current iteration,
-                // but correctly find the next symbol instance.
-                pos = result.find(symbol_str, pos + pair.length()); 
+                // jump past the new text so we don't loop forever
+                pos = result.find(symbol_str, pos + pair.length());
             }
         }
-        
-        // Decrement symbol and check stop condition
-        if (symbol == 128) {
+
+        if (symbol == 128)
+        {
             processing = false;
-        } else {
+        }
+        else
+        {
             symbol--;
         }
     }
 
+    // clean up the spacing between tags so the output looks nice
+    result = trimBetweenTags(result);
+    
+    result = XmlFormatter::formatXmlString(result);
     return result;
 }
 
-void Compression::store(const string &inputXml, const string &outputComp) {
-    ifstream inputFile(getFilePath(inputXml));
+void Compression::store(const string &inputXml, const string &outputComp)
+{
+    string inPath = getFilePath(inputXml);
+    ifstream inputFile(inPath, ios::binary);
+    if (!inputFile.is_open())
+    {
+        cerr << "Compression::store: cannot open input file: " << inPath << endl;
+        return;
+    }
     stringstream buffer;
     buffer << inputFile.rdbuf();
-    string minifiedContent = minifyXML(buffer.str());
-    string compressedContent = compress(minifiedContent);
+    
+    // minify first so we don't waste time compressing spaces
+    string compressedContent = compress(buffer.str());
 
-    ofstream outputFile(getFilePath(outputComp), ios::binary | ios::trunc);
+    string outPath = getFilePath(outputComp);
+    ofstream outputFile(outPath, ios::binary | ios::trunc);
+    if (!outputFile.is_open())
+    {
+        cerr << "Compression::store: cannot open output file: " << outPath << endl;
+        return;
+    }
 
+    // save the dictionary structure first
     uint32_t dict_size = dictionary.size();
-    outputFile.write(reinterpret_cast<const char*>(&dict_size), sizeof(dict_size));
+    outputFile.write(reinterpret_cast<const char *>(&dict_size), sizeof(dict_size));
 
-    for (auto &entry : dictionary) {
+    for (auto &entry : dictionary)
+    {
         unsigned char key = entry.first;
         uint32_t value_len = entry.second.size();
-        outputFile.write(reinterpret_cast<const char*>(&key), sizeof(key));
-        outputFile.write(reinterpret_cast<const char*>(&value_len), sizeof(value_len));
+        outputFile.write(reinterpret_cast<const char *>(&key), sizeof(key));
+        outputFile.write(reinterpret_cast<const char *>(&value_len), sizeof(value_len));
         outputFile.write(entry.second.data(), value_len);
     }
 
     uint32_t compressed_len = compressedContent.size();
-    outputFile.write(reinterpret_cast<const char*>(&compressed_len), sizeof(compressed_len));
+    outputFile.write(reinterpret_cast<const char *>(&compressed_len), sizeof(compressed_len));
     outputFile.write(compressedContent.data(), compressed_len);
 
     outputFile.close();
 }
 
-void Compression::load(const string &inputComp, const string &outputXml) {
-    ifstream inputFile(getFilePath(inputComp), ios::binary);
+void Compression::load(const string &inputComp, const string &outputXml)
+{
+    string compPath = getFilePath(inputComp);
+    ifstream inputFile(compPath, ios::binary);
+    if (!inputFile.is_open())
+    {
+        cerr << "Compression::load: cannot open compressed file: " << compPath << endl;
+        return;
+    }
     dictionary.clear();
 
+    // rebuild the dictionary from the file header
     uint32_t dict_size;
-    inputFile.read(reinterpret_cast<char*>(&dict_size), sizeof(dict_size));
+    inputFile.read(reinterpret_cast<char *>(&dict_size), sizeof(dict_size));
 
-    for (uint32_t i = 0; i < dict_size; i++) {
+    for (uint32_t i = 0; i < dict_size; i++)
+    {
         unsigned char key;
         uint32_t value_len;
-        inputFile.read(reinterpret_cast<char*>(&key), sizeof(key));
-        inputFile.read(reinterpret_cast<char*>(&value_len), sizeof(value_len));
+        inputFile.read(reinterpret_cast<char *>(&key), sizeof(key));
+        inputFile.read(reinterpret_cast<char *>(&value_len), sizeof(value_len));
 
         string value;
         value.resize(value_len);
@@ -200,7 +266,7 @@ void Compression::load(const string &inputComp, const string &outputXml) {
     }
 
     uint32_t compressed_len;
-    inputFile.read(reinterpret_cast<char*>(&compressed_len), sizeof(compressed_len));
+    inputFile.read(reinterpret_cast<char *>(&compressed_len), sizeof(compressed_len));
 
     string compressedContent;
     compressedContent.resize(compressed_len);
@@ -209,9 +275,13 @@ void Compression::load(const string &inputComp, const string &outputXml) {
 
     string decompressedContent = decompress(compressedContent);
 
-    ofstream outputFile(getFilePath(outputXml));
+    string outPath = getFilePath(outputXml);
+    ofstream outputFile(outPath);
+    if (!outputFile.is_open())
+    {
+        cerr << "Compression::load: cannot open output file: " << outPath << endl;
+        return;
+    }
     outputFile << decompressedContent;
     outputFile.close();
 }
-
-

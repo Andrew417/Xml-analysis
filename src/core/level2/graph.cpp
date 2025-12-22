@@ -334,7 +334,19 @@ vector<Post> Graph::searchPostsByKeyword(const string &keyword)
             vector<Post> userPosts = user->getPosts();
             for (const Post &post : userPosts) // loop through each post of the user
             {
-                if (post.body.find(keyword) != string::npos)
+                bool found = post.body.find(keyword) != string::npos;
+                if (!found)
+                {
+                    for (const auto &postTopic : post.topics)
+                    {
+                        if (postTopic.find(keyword) != std::string::npos)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                if (found)
                     results.push_back(post);
             }
         }
@@ -359,8 +371,15 @@ vector<Post> Graph::searchPostsByTopic(const string &topic)
             vector<Post> userPosts = user->getPosts();
             for (const Post &post : userPosts) // loop through each post of the user
             {
-                if (post.topic == topic)
-                    results.push_back(post);
+                // Check if the post contains the searched topic
+                for (const string &postTopic : post.topics)
+                {
+                    if (postTopic == topic)
+                    {
+                        results.push_back(post);
+                        break; // Only add post once even if it has multiple matching topics
+                    }
+                }
             }
         }
     }
@@ -441,7 +460,7 @@ void Graph::printGraph() const
     cout << "    ";
     for (int i = 0; i < currentVertices; i++)
         cout << vertices[i]->getId() << " ";
-    
+
     cout << endl;
 
     for (int i = 0; i < currentVertices; i++)
@@ -459,13 +478,13 @@ void Graph::printGraph() const
     for (UserNode *user : vertices)
     {
         cout << "User " << user->getId() << " (" << user->getName()
-                  << ") follows: ";
-        
+             << ") follows: ";
+
         vector<UserNode *> following = getFollowing(user);
 
         for (UserNode *followed : following)
             cout << followed->getId() << " ";
-        
+
         cout << endl;
     }
 }
