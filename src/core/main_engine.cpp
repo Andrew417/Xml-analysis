@@ -74,8 +74,9 @@ int main()
     //         cout << "  Posts: " << posts.size() << endl;
     //         for (const Post &post : posts)
     //         {
-    //             cout << "    - ID: " << post.id << ", Topic: " << post.topic
-    //                  << ", Preview: " << post.body.substr(0, 30) << "..." << endl;
+    //             cout << "    - ID: " << post.id << ", Topics: ";
+    //             for (const auto& t : post.topics) cout << t << " ";
+    //             cout << ", Preview: " << post.body.substr(0, 30) << "..." << endl;
     //         }
     //     }
     //     cout << "===================================" << endl;

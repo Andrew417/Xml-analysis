@@ -1,0 +1,43 @@
+<users>
+    <user>
+        <id>1</id>
+        <name>User One</name>
+        <followers>
+            <follower><id>2</id></follower>
+            <follower><id>3</id></follower>
+        </followers>
+    </user>
+
+    <user>
+        <id>2</id>
+        <name>User Two</name>
+        <followers>
+            <follower><id>4</id></follower>
+        </followers>
+    </user>
+
+    <user>
+        <id>3</id>
+        <name>User Three</name>
+        <followers>
+            <follower><id>4</id></follower>
+            <follower><id>5</id></follower>
+        </followers>
+    </user>
+
+    <user>
+        <id>4</id>
+        <name>User Four</name>
+        <followers>
+            <follower><id>1</id></follower>
+        </followers>
+    </user>
+
+    <user>
+        <id>5</id>
+        <name>User Five</name>
+        <followers>
+            <follower><id>1</id></follower>
+        </followers>
+    </user>
+</users>
