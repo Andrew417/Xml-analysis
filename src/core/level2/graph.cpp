@@ -2,6 +2,7 @@
 #include "graph.h"
 using namespace std;
 
+
 // Default constructor from an integer for max number of vertices
 Graph::Graph(int maxVertices)
 {
@@ -487,4 +488,39 @@ void Graph::printGraph() const
 
         cout << endl;
     }
+}
+
+
+std::string Graph::toDOTFormat() const {
+    std::stringstream dot;
+    
+    // DOT graph header - directed graph
+    dot << "digraph SocialNetwork {\n";
+    dot << "    rankdir=LR;\n";  // Left to right layout
+    dot << "    node [shape=circle, style=filled, fillcolor=lightblue];\n";
+    dot << "    edge [color=gray];\n\n";
+    
+    // Add all vertices (users) as nodes
+    dot << "    // Users (Vertices)\n";
+    for (UserNode* user : vertices) {
+        dot << "    " << user->getId() 
+            << " [label=\"" << user->getName() 
+            << "\\n(ID: " << user->getId() << ")\"];\n";
+    }
+    
+    dot << "\n    // Following relationships (Edges)\n";
+    
+    // Add edges based on adjacency matrix
+    for (int i = 0; i < currentVertices; i++) {
+        for (int j = 0; j < currentVertices; j++) {
+            if (adjacencyMatrix[i][j] != NULL_EDGE) {
+                dot << "    " << vertices[i]->getId() 
+                    << " -> " << vertices[j]->getId() 
+                    << ";\n";
+            }
+        }
+    }
+    
+    dot << "}\n";
+    return dot.str();
 }

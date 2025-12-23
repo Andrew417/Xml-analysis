@@ -61,6 +61,9 @@ public:
     // === Utility ===
     int getNumVertices() const { return currentVertices; }
     std::vector<UserNode *> getAllUsers() const { return vertices; }
+
+    // === Dot Format === 
+    std::string toDOTFormat() const; // Convert graph to DOT format
 };
 
 #endif
