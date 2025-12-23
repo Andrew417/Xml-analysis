@@ -12,6 +12,7 @@
 #include "../core/level1/fix.h"
 #include "../core/level1/verify.h"
 #include "../core/level2/graph.h"
+#include "../core/level2/network_analysis.h"
 #include "../core/parser.h"
 #include "../core/tokenizer.h"
 
@@ -43,6 +44,8 @@ private slots:
     void onFix();
     void onGraph();
     void onSearch();
+    void onSuggestFollowers();
+    void onVisualizeGraph();
 
 private:
     Ui::MainWindow *ui;
