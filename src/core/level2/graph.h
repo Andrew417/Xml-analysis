@@ -61,6 +61,12 @@ public:
     // === Utility ===
     int getNumVertices() const { return currentVertices; }
     std::vector<UserNode *> getAllUsers() const { return vertices; }
+
+    // === Dot Format ===
+    std::string toDOTFormat() const;                                                  // Convert graph to DOT format
+    bool saveDOT(const std::string &dotFilePath) const;                               // Save DOT text to file
+    bool renderImage(const std::string &dotFile, const std::string &imageFile) const; // Call Graphviz to render image
+    bool draw(const std::string &outputImagePath) const;                              // Convenience: save DOT and render image
 };
 
 #endif
