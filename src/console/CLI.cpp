@@ -18,6 +18,7 @@
 #include <iostream>
 #include <vector>
 #include <sstream>
+#include <cstdlib>
 
 using namespace std;
 
@@ -493,6 +494,36 @@ CLIManager::CLIManager()
             }
         }
 
+        delete graph;
+        return 0;
+    };
+
+    // draw command: render graph to image using Graphviz (dot)
+    operations["draw"] = [](int argc, char *argv[])
+    {
+        string input = getArg(argc, argv, "-i");
+        string output = getArg(argc, argv, "-o");
+        if (input.empty() || output.empty())
+        {
+            cout << "Usage: draw -i <input_file.xml> -o <output_file.jpg>\n";
+            return 1;
+        }
+
+        addPath(input, output);
+
+        Graph *graph = buildGraphFromFile(input);
+        if (!graph)
+            return 1;
+
+        bool ok = graph->draw(output);
+        if (!ok)
+        {
+            cerr << "Error: Failed to generate graph image. Ensure Graphviz 'dot' is installed and on PATH." << endl;
+            delete graph;
+            return 1;
+        }
+
+        cout << "Graph image saved to: " << output << endl;
         delete graph;
         return 0;
     };

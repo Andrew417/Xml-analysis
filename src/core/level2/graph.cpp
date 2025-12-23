@@ -1,7 +1,9 @@
 #include <iostream>
 #include "graph.h"
+#include <fstream>
+#include <cstdlib>
+#include <cstdio>
 using namespace std;
-
 
 // Default constructor from an integer for max number of vertices
 Graph::Graph(int maxVertices)
@@ -490,37 +492,77 @@ void Graph::printGraph() const
     }
 }
 
-
-std::string Graph::toDOTFormat() const {
+std::string Graph::toDOTFormat() const
+{
     std::stringstream dot;
-    
+
     // DOT graph header - directed graph
     dot << "digraph SocialNetwork {\n";
-    dot << "    rankdir=LR;\n";  // Left to right layout
+    dot << "    rankdir=LR;\n"; // Left to right layout
     dot << "    node [shape=circle, style=filled, fillcolor=lightblue];\n";
     dot << "    edge [color=gray];\n\n";
-    
+
     // Add all vertices (users) as nodes
     dot << "    // Users (Vertices)\n";
-    for (UserNode* user : vertices) {
-        dot << "    " << user->getId() 
-            << " [label=\"" << user->getName() 
+    for (UserNode *user : vertices)
+    {
+        dot << "    " << user->getId()
+            << " [label=\"" << user->getName()
             << "\\n(ID: " << user->getId() << ")\"];\n";
     }
-    
+
     dot << "\n    // Following relationships (Edges)\n";
-    
+
     // Add edges based on adjacency matrix
-    for (int i = 0; i < currentVertices; i++) {
-        for (int j = 0; j < currentVertices; j++) {
-            if (adjacencyMatrix[i][j] != NULL_EDGE) {
-                dot << "    " << vertices[i]->getId() 
-                    << " -> " << vertices[j]->getId() 
+    for (int i = 0; i < currentVertices; i++)
+    {
+        for (int j = 0; j < currentVertices; j++)
+        {
+            if (adjacencyMatrix[i][j] != NULL_EDGE)
+            {
+                dot << "    " << vertices[i]->getId()
+                    << " -> " << vertices[j]->getId()
                     << ";\n";
             }
         }
     }
-    
+
     dot << "}\n";
     return dot.str();
+}
+
+// Save the DOT representation to a file
+bool Graph::saveDOT(const std::string &dotFilePath) const
+{
+    std::ofstream file(dotFilePath);
+    if (!file.is_open())
+        return false;
+
+    file << toDOTFormat();
+    file.close();
+    return true;
+}
+
+// Render DOT file to an image using Graphviz `dot`
+bool Graph::renderImage(const std::string &dotFile, const std::string &imageFile) const
+{
+    std::string cmd = "dot -Tjpg -o \"" + imageFile + "\" \"" + dotFile + "\"";
+    int rc = std::system(cmd.c_str());
+    return rc == 0;
+}
+
+// Convenience: write DOT next to output and render it
+bool Graph::draw(const std::string &outputImagePath) const
+{
+    std::string dotFile = outputImagePath + ".dot";
+
+    if (!saveDOT(dotFile))
+        return false;
+
+    bool ok = renderImage(dotFile, outputImagePath);
+
+    // attempt to remove temporary dot file (ignore errors)
+    std::remove(dotFile.c_str());
+
+    return ok;
 }
