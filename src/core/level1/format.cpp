@@ -36,12 +36,7 @@ static void deleteTree(NodeClass *node)
 // Format tree into pretty XML string
 string XmlFormatter::formatTree(NodeClass *rootNode, int indentSize)
 {
-    if (!rootNode)
-    {
-        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Empty XML -->";
-    }
-
-    string result = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+    string result = "";
     formatNode(rootNode, result, 0, indentSize);
     return result;
 }

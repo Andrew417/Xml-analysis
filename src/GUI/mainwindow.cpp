@@ -4,14 +4,23 @@
 #include <QFile>
 #include <QIcon>
 #include <QTextStream>
+#include <QPushButton>
+#include <QDialog>
+#include <QLabel>
+#include <QPixmap>
+#include <QVBoxLayout>
+#include <fstream>
+#include <filesystem>
+#include <sstream>
+#include <stdexcept>
 #include <vector>
 #include "linenumbertextedit.h"
+#include "xml_extractor.hpp"
 
 using std::string;
 using std::vector;
 
-// Helper function to trim whitespace from strings
-static string trim(const string &str)
+static string guiTrim(const string &str)
 {
     size_t first = str.find_first_not_of(" \t\n\r");
     if (first == string::npos)
@@ -20,8 +29,35 @@ static string trim(const string &str)
     return str.substr(first, last - first + 1);
 }
 
+// Helper: decompress a .comp file into a string using the persisted dictionary in the file
+static string decompressCompFileToString(const string &compPath)
+{
+    namespace fs = std::filesystem;
+
+    if (!fs::exists(compPath))
+    {
+        throw std::runtime_error("Compressed file does not exist");
+    }
+
+    // Use a temp file for the XML output written by Compression::load
+    fs::path tempPath = fs::temp_directory_path() / "xml_gui_decompressed.xml";
+    Compression::load(compPath, tempPath.string());
+
+    std::ifstream tempFile(tempPath, std::ios::binary);
+    if (!tempFile.is_open())
+    {
+        throw std::runtime_error("Unable to read decompressed output");
+    }
+
+    std::stringstream buffer;
+    buffer << tempFile.rdbuf();
+    tempFile.close();
+
+    return buffer.str();
+}
+
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), ui(new Ui::MainWindow)
+    : QMainWindow(parent), ui(new Ui::MainWindow), lastCompPath("")
 {
     ui->setupUi(this);
     setWindowIcon(QIcon("resources/icons/logo.png"));            // app icon
@@ -35,13 +71,15 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->toJsonBtn, &QPushButton::clicked, this, &MainWindow::onXmlToJson);
     connect(ui->compressionBtn, &QPushButton::clicked, this, &MainWindow::onCompress);
     connect(ui->fixerBtn, &QPushButton::clicked, this, &MainWindow::onFix);
+    connect(ui->VerifyBtn, &QPushButton::clicked, this, &MainWindow::onVerify);
     connect(ui->searchBtn, &QPushButton::clicked, this, &MainWindow::onSearch);
     connect(ui->exportBtn, &QPushButton::clicked, this, &MainWindow::onExport);
     connect(ui->GraphBtn, &QPushButton::clicked, this, &MainWindow::onGraph);
     connect(ui->SuggestFollowersBtn, &QPushButton::clicked, this, &MainWindow::onSuggestFollowers);
-    connect(ui->pushButton_10, &QPushButton::clicked, this, &MainWindow::onVisualizeGraph);
-    // Also react when the combo selection changes
-    connect(ui->comboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &MainWindow::onSuggestFollowers);
+    connect(ui->VisualizeBtn, &QPushButton::clicked, this, &MainWindow::onVisualizeGraph);
+    connect(ui->comboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &MainWindow::onAnalysisSelectionChanged);
+    connect(ui->MutualBtn, &QPushButton::clicked, this, &MainWindow::onMutual);
+    connect(ui->ClearBtn, &QPushButton::clicked, this, &MainWindow::onClearOutput);
 }
 
 void MainWindow::fixingLineNumberToWidget()
@@ -76,15 +114,26 @@ MainWindow::~MainWindow()
 
 void MainWindow::onOpenFile()
 {
-    QString fileName = QFileDialog::getOpenFileName(this, "Open XML File", "", "XML Files (*.xml);;All Files (*)");
+    QString fileName = QFileDialog::getOpenFileName(this, "Open XML/Compressed File", "", "XML/Compressed Files (*.xml *.comp);;All Files (*)");
     if (fileName.isEmpty())
         return;
 
-    QFile file(fileName);
-    if (file.open(QFile::ReadOnly | QFile::Text))
+    QFileInfo info(fileName);
+    // Remember .comp path but do not auto-decompress; show raw content
+    if (info.suffix().toLower() == "comp")
     {
-        QTextStream in(&file);
-        ui->inputTextfield->setPlainText(in.readAll());
+        lastCompPath = fileName.toStdString();
+    }
+    else
+    {
+        lastCompPath.clear();
+    }
+
+    QFile file(fileName);
+    if (file.open(QFile::ReadOnly))
+    {
+        QByteArray data = file.readAll();
+        ui->inputTextfield->setPlainText(QString::fromLatin1(data));
         file.close();
     }
 }
@@ -146,14 +195,63 @@ void MainWindow::onXmlToJson()
 void MainWindow::onCompress()
 {
     string input = ui->inputTextfield->toPlainText().toStdString();
+    namespace fs = std::filesystem;
 
-    // Try to detect if input is compressed (starts with compression marker)
-    // If it looks compressed, decompress it; otherwise compress it
-    if (!input.empty() && (input[0] == '#' || input.find("#TAG#") != string::npos))
+    auto trimInput = [](const string &s) -> string
+    {
+        size_t first = s.find_first_not_of(" \t\n\r");
+        if (first == string::npos)
+            return "";
+        size_t last = s.find_last_not_of(" \t\n\r");
+        return s.substr(first, last - first + 1);
+    };
+
+    // Quick type check on the current input: if it looks compressed (.comp / marker), decompress; otherwise compress XML.
+    auto looksCompressed = [](const string &s)
+    {
+        size_t first = s.find_first_not_of(" \t\n\r");
+        string trimmed = (first == string::npos) ? string("") : s.substr(first, s.find_last_not_of(" \t\n\r") - first + 1);
+        if (trimmed.empty())
+            return false;
+        if (trimmed.rfind("#", 0) == 0 || trimmed.find("#TAG#") != string::npos)
+            return true;
+        // If the user pasted a filename ending with .comp, treat it as compressed content
+        if (trimmed.size() >= 5 && trimmed.substr(trimmed.size() - 5) == ".comp")
+            return true;
+        return false;
+    };
+
+    // If a .comp file was opened, prefer using the persisted dictionary from disk
+    if (!lastCompPath.empty() && fs::exists(lastCompPath))
+    {
+        try
+        {
+            string decompressed = decompressCompFileToString(lastCompPath);
+            ui->outputTextfield->setPlainText(QString::fromUtf8(decompressed.c_str()));
+            return;
+        }
+        catch (const std::exception &)
+        {
+            ui->outputTextfield->setPlainText("Error: Unable to decompress the loaded .comp file.");
+            return;
+        }
+    }
+
+    if (looksCompressed(input))
     {
         // Likely compressed, try to decompress
         try
         {
+            string trimmed = trimInput(input);
+            // If it's a path to a .comp file, use the persisted dictionary from file
+            if (trimmed.size() >= 5 && trimmed.substr(trimmed.size() - 5) == ".comp" && fs::exists(trimmed))
+            {
+                string decompressed = decompressCompFileToString(trimmed);
+                ui->outputTextfield->setPlainText(QString::fromUtf8(decompressed.c_str()));
+                return;
+            }
+
+            // Otherwise, assume in-memory compressed text with existing dictionary
             string decompressed = Compression::decompress(input);
             ui->outputTextfield->setPlainText(QString::fromUtf8(decompressed.c_str()));
         }
@@ -174,9 +272,41 @@ void MainWindow::onCompress()
 void MainWindow::onDecompress()
 {
     string input = ui->inputTextfield->toPlainText().toStdString();
+    namespace fs = std::filesystem;
+
+    auto trimInput = [](const string &s) -> string
+    {
+        size_t first = s.find_first_not_of(" \t\n\r");
+        if (first == string::npos)
+            return "";
+        size_t last = s.find_last_not_of(" \t\n\r");
+        return s.substr(first, last - first + 1);
+    };
 
     try
     {
+        // If a .comp file was opened, prefer using the persisted dictionary from disk
+        if (!lastCompPath.empty() && fs::exists(lastCompPath))
+        {
+            string decompressed = decompressCompFileToString(lastCompPath);
+            ui->outputTextfield->setPlainText(QString::fromUtf8(decompressed.c_str()));
+
+            // Show success popup
+            QMessageBox::information(this, "Success", "XML decompressed successfully!");
+            return;
+        }
+
+        string trimmed = trimInput(input);
+        if (trimmed.size() >= 5 && trimmed.substr(trimmed.size() - 5) == ".comp" && fs::exists(trimmed))
+        {
+            string decompressed = decompressCompFileToString(trimmed);
+            ui->outputTextfield->setPlainText(QString::fromUtf8(decompressed.c_str()));
+
+            // Show success popup
+            QMessageBox::information(this, "Success", "XML decompressed successfully!");
+            return;
+        }
+
         string decompressed = Compression::decompress(input);
         ui->outputTextfield->setPlainText(QString::fromUtf8(decompressed.c_str()));
 
@@ -194,149 +324,73 @@ void MainWindow::onFix()
 {
     string input = ui->inputTextfield->toPlainText().toStdString();
 
+    if (input.empty())
+    {
+        ui->outputTextfield->setPlainText("No input to fix.");
+        return;
+    }
+
+    // Tokenize and verify
     Tokenizer tokenizer(input);
     vector<Token> tokens = tokenizer.getOutputVector();
     XMLChecker checker(tokens, input);
 
-    // Check for errors
-    if (checker.verify())
+    bool isValid = checker.verify();
+
+    if (isValid)
     {
-        ui->outputTextfield->setPlainText("No errors found. XML is valid.");
+        ui->outputTextfield->setPlainText("XML is already valid. No fixes needed.");
+        QMessageBox::information(this, "Success", "XML is already valid!");
     }
     else
     {
-        // Fix the errors
+        // Apply fixes
         XMLFixer::fix(checker);
         string fixed = checker.getFixedContent();
+
         ui->outputTextfield->setPlainText(QString::fromUtf8(fixed.c_str()));
+        QMessageBox::information(this, "Success", "XML has been fixed!");
     }
 }
 
-void MainWindow::onGraph()
+void MainWindow::onVerify()
 {
     string input = ui->inputTextfield->toPlainText().toStdString();
 
-    // Parse XML to build graph
+    if (input.empty())
+    {
+        ui->outputTextfield->setPlainText("No input to verify.");
+        return;
+    }
+
+    // Tokenize and verify
     Tokenizer tokenizer(input);
     vector<Token> tokens = tokenizer.getOutputVector();
-    Parser parser(tokens);
-    NodeClass *root = parser.parse();
+    XMLChecker checker(tokens, input);
 
-    if (!root)
+    bool isValid = checker.verify();
+
+    if (isValid)
     {
-        ui->outputTextfield->setPlainText("Unable to parse XML to create graph.");
-        return;
+        ui->outputTextfield->setPlainText("✓ XML is valid.\n\nNo errors found.");
+        QMessageBox::information(this, "Validation Success", "XML is valid!");
     }
-
-    // Extract user nodes from XML tree
-    vector<UserNode *> users;
-
-    // Parse XML structure: <users><user>...</user>...</users>
-    if (root->getTag() == "users")
+    else
     {
-        for (NodeClass *userNode : root->getChildren())
+        // Get errors and display them
+        vector<XMLError> errors = checker.getErrors();
+        string output = "✗ XML has errors:\n\n";
+
+        for (const auto &error : errors)
         {
-            if (userNode->getTag() != "user")
-                continue;
-
-            int userId = 0;
-            string userName = "";
-            vector<int> followers;
-            vector<Post> posts;
-
-            // Extract user data
-            for (NodeClass *child : userNode->getChildren())
-            {
-                string tag = child->getTag();
-                if (tag == "id")
-                {
-                    userId = std::stoi(trim(child->getText()));
-                }
-                else if (tag == "name")
-                {
-                    userName = trim(child->getText());
-                }
-                else if (tag == "followers")
-                {
-                    for (NodeClass *followerNode : child->getChildren())
-                    {
-                        if (followerNode->getTag() == "follower")
-                        {
-                            for (NodeClass *followerChild : followerNode->getChildren())
-                            {
-                                if (followerChild->getTag() == "id")
-                                {
-                                    followers.push_back(std::stoi(trim(followerChild->getText())));
-                                }
-                            }
-                        }
-                    }
-                }
-                else if (tag == "posts")
-                {
-                    for (NodeClass *postNode : child->getChildren())
-                    {
-                        if (postNode->getTag() == "post")
-                        {
-                            Post post;
-                            post.id = posts.size(); // Simple ID assignment
-
-                            for (NodeClass *postChild : postNode->getChildren())
-                            {
-                                if (postChild->getTag() == "body")
-                                {
-                                    post.body = trim(postChild->getText());
-                                }
-                                else if (postChild->getTag() == "topics")
-                                {
-                                    // Extract all topics
-                                    for (NodeClass *topicNode : postChild->getChildren())
-                                    {
-                                        if (topicNode->getTag() == "topic")
-                                        {
-                                            post.topics.push_back(trim(topicNode->getText()));
-                                        }
-                                    }
-                                }
-                            }
-                            posts.push_back(post);
-                        }
-                    }
-                }
-            }
-
-            // Create UserNode
-            UserNode *user = new UserNode(userId, userName);
-            user->setFollowers(followers);
-            user->setPosts(posts);
-            users.push_back(user);
+            output += "Line " + std::to_string(error.line) + ": " + error.message + "\n";
         }
-    }
 
-    if (users.empty())
-    {
-        ui->outputTextfield->setPlainText("Graph visualization requires social network XML format.\nNo users found in the XML.");
-        parser.deleteTree(root);
-        return;
-    }
+        output += "\nTotal errors: " + std::to_string(errors.size());
 
-    Graph graph(users);
-    graph.buildFromUserFollowing();
-
-    // Output graph statistics
-    string output = "Graph Statistics:\n";
-    output += "Total Users: " + std::to_string(graph.getNumVertices()) + "\n";
-    output += "Total Connections: " + std::to_string(graph.getNumVertices()) + "\n";
-    output += "\nGraph built successfully from XML.";
-    output += "\n\nNote: Use search functionality to find posts by topic or keyword.";
-
-    ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
-
-    // Clean up
-    parser.deleteTree(root);
-    for (UserNode *user : users)
-    {
-        delete user;
+        ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
+        QMessageBox::warning(this, "Validation Failed",
+                             "XML has " + QString::number(errors.size()) + " error(s). See output for details.");
     }
 }
 
@@ -365,86 +419,8 @@ void MainWindow::onSearch()
         return;
     }
 
-    // Extract user nodes from XML (same as onGraph)
-    vector<UserNode *> users;
-
-    if (root->getTag() == "users")
-    {
-        for (NodeClass *userNode : root->getChildren())
-        {
-            if (userNode->getTag() != "user")
-                continue;
-
-            int userId = 0;
-            string userName = "";
-            vector<int> followers;
-            vector<Post> posts;
-
-            for (NodeClass *child : userNode->getChildren())
-            {
-                string tag = child->getTag();
-                if (tag == "id")
-                {
-                    userId = std::stoi(trim(child->getText()));
-                }
-                else if (tag == "name")
-                {
-                    userName = trim(child->getText());
-                }
-                else if (tag == "followers")
-                {
-                    for (NodeClass *followerNode : child->getChildren())
-                    {
-                        if (followerNode->getTag() == "follower")
-                        {
-                            for (NodeClass *followerChild : followerNode->getChildren())
-                            {
-                                if (followerChild->getTag() == "id")
-                                {
-                                    followers.push_back(std::stoi(trim(followerChild->getText())));
-                                }
-                            }
-                        }
-                    }
-                }
-                else if (tag == "posts")
-                {
-                    for (NodeClass *postNode : child->getChildren())
-                    {
-                        if (postNode->getTag() == "post")
-                        {
-                            Post post;
-                            post.id = posts.size();
-
-                            for (NodeClass *postChild : postNode->getChildren())
-                            {
-                                if (postChild->getTag() == "body")
-                                {
-                                    post.body = trim(postChild->getText());
-                                }
-                                else if (postChild->getTag() == "topics")
-                                {
-                                    for (NodeClass *topicNode : postChild->getChildren())
-                                    {
-                                        if (topicNode->getTag() == "topic")
-                                        {
-                                            post.topics.push_back(trim(topicNode->getText()));
-                                        }
-                                    }
-                                }
-                            }
-                            posts.push_back(post);
-                        }
-                    }
-                }
-            }
-
-            UserNode *user = new UserNode(userId, userName);
-            user->setFollowers(followers);
-            user->setPosts(posts);
-            users.push_back(user);
-        }
-    }
+    // Extract user nodes from XML using shared extractor
+    vector<UserNode *> users = getUsersFromXML(root);
 
     if (users.empty())
     {
@@ -455,9 +431,11 @@ void MainWindow::onSearch()
 
     // Build graph and perform search
     Graph graph(users);
+    graph.buildFromUserFollowing();
+
     vector<Post> results;
 
-    // Check which radio button is selected
+    // Check which radio button is selected and perform appropriate search
     if (ui->wordRadiobtn->isChecked())
     {
         // Search by keyword in post body
@@ -475,31 +453,46 @@ void MainWindow::onSearch()
     }
 
     // Format and display results
-    string output = "Search Results for \"" + searchQuery + "\":\n";
-    output += "Search Type: " + string(ui->wordRadiobtn->isChecked() ? "Keyword" : "Topic") + "\n";
-    output += "Found " + std::to_string(results.size()) + " post(s)\n\n";
+    string output = "=== Search Results ===\n\n";
+    output += "Query: \"" + searchQuery + "\"\n";
+    output += "Type: " + string(ui->wordRadiobtn->isChecked() ? "Keyword Search" : "Topic Search") + "\n";
+    output += "Found: " + std::to_string(results.size()) + " post(s)\n";
+    output += string(50, '-') + "\n\n";
 
     if (results.empty())
     {
-        output += "No matching posts found.";
+        output += "No matching posts found.\n";
     }
     else
     {
         for (size_t i = 0; i < results.size(); i++)
         {
-            output += "--- Post " + std::to_string(i + 1) + " ---\n";
-            output += "Topic(s): ";
-            for (size_t j = 0; j < results[i].topics.size(); j++)
+            output += "Post #" + std::to_string(i + 1) + "\n";
+            output += "Topics: ";
+            if (results[i].topics.empty())
             {
-                if (j > 0)
-                    output += ", ";
-                output += results[i].topics[j];
+                output += "(none)";
+            }
+            else
+            {
+                for (size_t j = 0; j < results[i].topics.size(); j++)
+                {
+                    if (j > 0)
+                        output += ", ";
+                    output += results[i].topics[j];
+                }
             }
             output += "\n";
-            output += "Body: " + results[i].body.substr(0, 150);
-            if (results[i].body.length() > 150)
-                output += "...";
-            output += "\n\n";
+            output += "Content: ";
+            if (results[i].body.length() > 200)
+            {
+                output += results[i].body.substr(0, 200) + "...";
+            }
+            else
+            {
+                output += results[i].body;
+            }
+            output += "\n" + string(50, '-') + "\n";
         }
     }
 
@@ -526,6 +519,71 @@ void MainWindow::onExport()
     QTextStream out(&file);
     out << ui->outputTextfield->toPlainText();
     file.close();
+}
+
+void MainWindow::onGraph()
+{
+    string input = ui->inputTextfield->toPlainText().toStdString();
+
+    // Parse XML
+    Tokenizer tokenizer(input);
+    vector<Token> tokens = tokenizer.getOutputVector();
+    Parser parser(tokens);
+    NodeClass *root = parser.parse();
+
+    if (!root)
+    {
+        ui->outputTextfield->setPlainText("Unable to parse XML for graph overview.");
+        return;
+    }
+
+    // Extract user nodes from XML (shared extractor)
+    vector<UserNode *> users = getUsersFromXML(root);
+
+    if (users.empty())
+    {
+        ui->outputTextfield->setPlainText("No users found in XML. Cannot build graph.");
+        parser.deleteTree(root);
+        return;
+    }
+
+    // Build graph and summarize (no image generation here)
+    Graph graph(users);
+    graph.buildFromUserFollowing();
+    NetworkAnalysis analyzer(&graph);
+
+    string output = "=== Social Network Graph (Summary) ===\n\n";
+    output += "Total Users: " + std::to_string(graph.getNumVertices()) + "\n\n";
+
+    // List users with followers/following counts
+    for (UserNode *user : users)
+    {
+        output += "User: " + user->getName() + " (ID: " + std::to_string(user->getId()) + ")\n";
+        output += "  Follows: " + std::to_string(graph.getFollowing(user).size()) + "\n";
+        output += "  Followers: " + std::to_string(graph.getFollowers(user).size()) + "\n\n";
+    }
+
+    // Add network statistics
+    output += "=== Network Statistics ===\n";
+    if (UserNode *influential = analyzer.findMostInfluentialUser())
+    {
+        output += "Most Influential: " + influential->getName() +
+                  " (" + std::to_string(analyzer.getInDegree(influential)) + " followers)\n";
+    }
+    if (UserNode *active = analyzer.findMostActiveUser())
+    {
+        output += "Most Active: " + active->getName() +
+                  " (" + std::to_string(analyzer.getTotalDegree(active)) + " connections)\n";
+    }
+
+    ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
+
+    // Clean up
+    parser.deleteTree(root);
+    for (UserNode *user : users)
+    {
+        delete user;
+    }
 }
 
 void MainWindow::onSuggestFollowers()
@@ -555,6 +613,15 @@ void MainWindow::onSuggestFollowers()
                 continue;
 
             int userId = 0;
+
+            auto trimInput = [](const string &s) -> string
+            {
+                size_t first = s.find_first_not_of(" \t\n\r");
+                if (first == string::npos)
+                    return "";
+                size_t last = s.find_last_not_of(" \t\n\r");
+                return s.substr(first, last - first + 1);
+            };
             string userName = "";
             vector<int> followers;
             vector<Post> posts;
@@ -564,11 +631,11 @@ void MainWindow::onSuggestFollowers()
                 string tag = child->getTag();
                 if (tag == "id")
                 {
-                    userId = std::stoi(trim(child->getText()));
+                    userId = std::stoi(guiTrim(child->getText()));
                 }
                 else if (tag == "name")
                 {
-                    userName = trim(child->getText());
+                    userName = guiTrim(child->getText());
                 }
                 else if (tag == "followers")
                 {
@@ -580,7 +647,7 @@ void MainWindow::onSuggestFollowers()
                             {
                                 if (followerChild->getTag() == "id")
                                 {
-                                    followers.push_back(std::stoi(trim(followerChild->getText())));
+                                    followers.push_back(std::stoi(guiTrim(followerChild->getText())));
                                 }
                             }
                         }
@@ -599,7 +666,7 @@ void MainWindow::onSuggestFollowers()
                             {
                                 if (postChild->getTag() == "body")
                                 {
-                                    post.body = trim(postChild->getText());
+                                    post.body = guiTrim(postChild->getText());
                                 }
                                 else if (postChild->getTag() == "topics")
                                 {
@@ -607,7 +674,157 @@ void MainWindow::onSuggestFollowers()
                                     {
                                         if (topicNode->getTag() == "topic")
                                         {
-                                            post.topics.push_back(trim(topicNode->getText()));
+                                            post.topics.push_back(guiTrim(topicNode->getText()));
+                                        }
+                                    }
+                                }
+                            }
+                            posts.push_back(post);
+                        }
+                    }
+                }
+            }
+
+            UserNode *user = new UserNode(userId, userName);
+            user->setFollowers(followers);
+            user->setPosts(posts);
+            users.push_back(user);
+        }
+    }
+
+    if (users.empty())
+    {
+        ui->outputTextfield->setPlainText("No users found in XML. Cannot perform suggestions.");
+        parser.deleteTree(root);
+        return;
+    }
+
+    // Build graph and perform suggestion using CLI-like behavior
+    Graph graph(users);
+    graph.buildFromUserFollowing();
+    NetworkAnalysis analyzer(&graph);
+
+    // Require numeric ID input, mirroring CLI usage
+    ui->searchTextField->setPlaceholderText("Enter user ID (e.g., 1)");
+    std::string selectedText = ui->searchTextField->text().toStdString();
+    if (selectedText.empty())
+    {
+        ui->outputTextfield->setPlainText("Enter a user ID in the search field to get suggestions.");
+    }
+    else
+    {
+        bool allDigits = std::all_of(selectedText.begin(), selectedText.end(), ::isdigit);
+        if (!allDigits)
+        {
+            ui->outputTextfield->setPlainText("Invalid input. Please enter a numeric user ID.");
+        }
+        else
+        {
+            int id = std::stoi(selectedText);
+            std::vector<UserNode *> suggestions = analyzer.suggestUsersToFollowById(id);
+            string output = "Suggestions for User ID " + std::to_string(id) + ":\n";
+            if (suggestions.empty())
+                output += "  No suggestions available.\n";
+            else
+            {
+                for (const auto &u : suggestions)
+                {
+                    output += "  - " + u->getName() + " (ID: " + std::to_string(u->getId()) + ")\n";
+                }
+            }
+            ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
+        }
+    }
+
+    // Clean up
+    parser.deleteTree(root);
+    for (UserNode *user : users)
+    {
+        delete user;
+    }
+}
+
+void MainWindow::onAnalysisSelectionChanged(int index)
+{
+    string input = ui->inputTextfield->toPlainText().toStdString();
+
+    // Parse XML
+    Tokenizer tokenizer(input);
+    vector<Token> tokens = tokenizer.getOutputVector();
+    Parser parser(tokens);
+    NodeClass *root = parser.parse();
+
+    if (!root)
+    {
+        ui->outputTextfield->setPlainText("Unable to parse XML for network analysis.");
+        return;
+    }
+
+    // Extract user nodes from XML
+    vector<UserNode *> users;
+    if (root->getTag() == "users")
+    {
+        // Prefer the extractor shared with CLI when available
+        // Fallback to manual parsing if needed (UI already has similar logic)
+        for (NodeClass *userNode : root->getChildren())
+        {
+            if (userNode->getTag() != "user")
+                continue;
+
+            int userId = 0;
+            string userName = "";
+            vector<int> followers;
+            vector<Post> posts;
+
+            for (NodeClass *child : userNode->getChildren())
+            {
+                string tag = child->getTag();
+                if (tag == "id")
+                {
+                    userId = std::stoi(guiTrim(child->getText()));
+                }
+                else if (tag == "name")
+                {
+                    userName = guiTrim(child->getText());
+                }
+                else if (tag == "followers")
+                {
+                    for (NodeClass *followerNode : child->getChildren())
+                    {
+                        if (followerNode->getTag() == "follower")
+                        {
+                            for (NodeClass *followerChild : followerNode->getChildren())
+                            {
+                                if (followerChild->getTag() == "id")
+                                {
+                                    followers.push_back(std::stoi(guiTrim(followerChild->getText())));
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (tag == "posts")
+                {
+                    for (NodeClass *postNode : child->getChildren())
+                    {
+                        if (postNode->getTag() == "post")
+                        {
+                            Post post;
+                            post.id = posts.size();
+
+                            for (NodeClass *postChild : postNode->getChildren())
+                            {
+                                if (postChild->getTag() == "body")
+                                {
+                                    post.body = guiTrim(postChild->getText());
+                                }
+                                else if (postChild->getTag() == "topics")
+                                {
+                                    for (NodeClass *topicNode : postChild->getChildren())
+                                    {
+                                        if (topicNode->getTag() == "topic")
+                                        {
+                                            post.topics.push_back(guiTrim(topicNode->getText()));
                                         }
                                     }
                                 }
@@ -632,124 +849,47 @@ void MainWindow::onSuggestFollowers()
         return;
     }
 
-    // Build graph and perform network analysis
+    // Build graph and perform network analysis (CLI-equivalent operations)
     Graph graph(users);
     graph.buildFromUserFollowing();
     NetworkAnalysis analyzer(&graph);
 
     string output;
-    int selectedIndex = ui->comboBox->currentIndex();
 
-    // Determine base user from search text if provided (ID or name)
-    auto findUserById = [&](int id) -> UserNode *
+    if (index == 0) // Most Influential (Most Followers)
     {
-        for (UserNode *u : users)
+        UserNode *user = analyzer.findMostInfluentialUser();
+        if (user)
         {
-            if (u->getId() == id)
-                return u;
-        }
-        return nullptr;
-    };
-    auto findUserByName = [&](const std::string &name) -> UserNode *
-    {
-        for (UserNode *u : users)
-        {
-            if (u->getName() == name)
-                return u;
-        }
-        return nullptr;
-    };
-
-    // Helper: parse search field as ID if numeric else as name
-    std::string selectedText = ui->searchTextField->text().toStdString();
-    UserNode *selectedUser = nullptr;
-    if (!selectedText.empty())
-    {
-        bool allDigits = !selectedText.empty() && std::all_of(selectedText.begin(), selectedText.end(), ::isdigit);
-        if (allDigits)
-            selectedUser = findUserById(std::stoi(selectedText));
-        if (!selectedUser)
-            selectedUser = findUserByName(selectedText);
-    }
-
-    if (selectedIndex == 0) // Most Followers
-    {
-        UserNode *target = selectedUser ? selectedUser : analyzer.findMostInfluentialUser();
-        if (target)
-        {
-            output = "Most Influential User (Most Followers):\n\n";
-            output += "ID: " + std::to_string(target->getId()) + "\n";
-            output += "Name: " + target->getName() + "\n";
-            output += "Followers: " + std::to_string(analyzer.getInDegree(target)) + "\n";
-            output += "Following: " + std::to_string(analyzer.getOutDegree(target)) + "\n\n";
-
-            // Also suggest users to follow for this target
-            std::vector<UserNode *> suggestions = analyzer.suggestUsersToFollow(target);
-            output += "Suggested users to follow for " + target->getName() + ":\n";
-            if (suggestions.empty())
-                output += "(none)\n";
-            else
-                for (UserNode *s : suggestions)
-                    output += "  - " + s->getName() + " (ID: " + std::to_string(s->getId()) + ")\n";
+            output += "Most Influential User:\n";
+            output += "  Name: " + user->getName() + "\n";
+            output += "  ID: " + std::to_string(user->getId()) + "\n";
+            output += "  Followers: " + std::to_string(analyzer.getInDegree(user)) + "\n";
         }
         else
         {
-            output = "Unable to determine most influential user.";
+            output = "No users found.";
         }
     }
-    else if (selectedIndex == 1) // Most Active
+    else if (index == 1) // Most Active
     {
-        UserNode *target = selectedUser ? selectedUser : analyzer.findMostActiveUser();
-        if (target)
+        UserNode *user = analyzer.findMostActiveUser();
+        if (user)
         {
-            output = "Most Active User (Most Connections):\n\n";
-            output += "ID: " + std::to_string(target->getId()) + "\n";
-            output += "Name: " + target->getName() + "\n";
-            output += "Followers: " + std::to_string(analyzer.getInDegree(target)) + "\n";
-            output += "Following: " + std::to_string(analyzer.getOutDegree(target)) + "\n";
-            output += "Total Connections: " + std::to_string(analyzer.getTotalDegree(target)) + "\n\n";
-
-            // Also suggest users to follow for this target
-            std::vector<UserNode *> suggestions = analyzer.suggestUsersToFollow(target);
-            output += "Suggested users to follow for " + target->getName() + ":\n";
-            if (suggestions.empty())
-                output += "(none)\n";
-            else
-                for (UserNode *s : suggestions)
-                    output += "  - " + s->getName() + " (ID: " + std::to_string(s->getId()) + ")\n";
+            output += "Most Active User:\n";
+            output += "  Name: " + user->getName() + "\n";
+            output += "  ID: " + std::to_string(user->getId()) + "\n";
+            output += "  Connections: " + std::to_string(analyzer.getTotalDegree(user)) + "\n";
         }
         else
         {
-            output = "Unable to determine most active user.";
+            output = "No users found.";
         }
     }
-    else if (selectedIndex == 2) // Mutual
+    // Note: Mutual analysis is handled by the dedicated MutualBtn and onMutual()
+    else
     {
-        // Show bidirectional (mutual) connections across all users
-        output = "Mutual connections (solid lines):\n\n";
-        if (!users.empty())
-        {
-            for (size_t i = 0; i < users.size(); ++i)
-            {
-                for (size_t j = 0; j < users.size(); ++j)
-                {
-                    if (i == j)
-                        continue;
-                    if (graph.hasEdge(users[i], users[j]) && graph.hasEdge(users[j], users[i]))
-                    {
-                        output += users[i]->getName() + " \u2194 " + users[j]->getName() + "\n"; // ↔
-                    }
-                }
-            }
-            if (output.find('\n', output.find(':') + 1) == std::string::npos)
-            {
-                output += "No mutual connections found.";
-            }
-        }
-        else
-        {
-            output += "No users found.";
-        }
+        output = "Select an analysis from the combo box.";
     }
 
     ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
@@ -798,11 +938,11 @@ void MainWindow::onVisualizeGraph()
                 string tag = child->getTag();
                 if (tag == "id")
                 {
-                    userId = std::stoi(trim(child->getText()));
+                    userId = std::stoi(guiTrim(child->getText()));
                 }
                 else if (tag == "name")
                 {
-                    userName = trim(child->getText());
+                    userName = guiTrim(child->getText());
                 }
                 else if (tag == "followers")
                 {
@@ -814,7 +954,7 @@ void MainWindow::onVisualizeGraph()
                             {
                                 if (followerChild->getTag() == "id")
                                 {
-                                    followers.push_back(std::stoi(trim(followerChild->getText())));
+                                    followers.push_back(std::stoi(guiTrim(followerChild->getText())));
                                 }
                             }
                         }
@@ -833,7 +973,7 @@ void MainWindow::onVisualizeGraph()
                             {
                                 if (postChild->getTag() == "body")
                                 {
-                                    post.body = trim(postChild->getText());
+                                    post.body = guiTrim(postChild->getText());
                                 }
                                 else if (postChild->getTag() == "topics")
                                 {
@@ -841,7 +981,7 @@ void MainWindow::onVisualizeGraph()
                                     {
                                         if (topicNode->getTag() == "topic")
                                         {
-                                            post.topics.push_back(trim(topicNode->getText()));
+                                            post.topics.push_back(guiTrim(topicNode->getText()));
                                         }
                                     }
                                 }
@@ -871,7 +1011,23 @@ void MainWindow::onVisualizeGraph()
     graph.buildFromUserFollowing();
     NetworkAnalysis analyzer(&graph);
 
-    // Create a text-based visualization
+    // Generate graph image
+    string outputImage = "resources/data/image_GUI.jpg";
+    bool imageCreated = graph.draw(outputImage);
+
+    if (!imageCreated)
+    {
+        ui->outputTextfield->setPlainText("Error: Failed to generate graph image. Ensure Graphviz 'dot' is installed and on PATH.");
+        parser.deleteTree(root);
+        for (UserNode *user : users)
+        {
+            delete user;
+        }
+        QMessageBox::warning(this, "Error", "Failed to generate graph image.\nEnsure Graphviz 'dot' is installed and on PATH.");
+        return;
+    }
+
+    // Create a text-based visualization for the output field
     string output = "=== Social Network Graph Visualization ===\n\n";
     output += "Total Users: " + std::to_string(graph.getNumVertices()) + "\n\n";
 
@@ -933,7 +1089,34 @@ void MainWindow::onVisualizeGraph()
                   " (" + std::to_string(analyzer.getTotalDegree(active)) + " connections)\n";
     }
 
+    output += "\nGraph image saved to: " + outputImage + "\n";
     ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
+
+    // Display image in popup dialog
+    QDialog *imageDialog = new QDialog(this);
+    imageDialog->setWindowTitle("Graph Visualization");
+    imageDialog->setModal(false);
+
+    QLabel *imageLabel = new QLabel(imageDialog);
+    QPixmap pixmap(QString::fromStdString(outputImage));
+
+    if (pixmap.isNull())
+    {
+        imageLabel->setText("Error: Could not load image.");
+        imageDialog->resize(300, 100);
+    }
+    else
+    {
+        imageLabel->setPixmap(pixmap);
+        imageLabel->setScaledContents(false);
+        imageDialog->resize(pixmap.width() + 20, pixmap.height() + 20);
+    }
+
+    QVBoxLayout *layout = new QVBoxLayout(imageDialog);
+    layout->addWidget(imageLabel);
+    imageDialog->setLayout(layout);
+
+    imageDialog->show();
 
     // Clean up
     parser.deleteTree(root);
@@ -941,4 +1124,135 @@ void MainWindow::onVisualizeGraph()
     {
         delete user;
     }
+}
+
+void MainWindow::onMutual()
+{
+    // Focus and hint for IDs
+    ui->searchTextField->setPlaceholderText("Enter IDs comma-separated (e.g., 1,3)");
+    ui->searchTextField->setFocus();
+
+    string input = ui->inputTextfield->toPlainText().toStdString();
+
+    Tokenizer tokenizer(input);
+    vector<Token> tokens = tokenizer.getOutputVector();
+    Parser parser(tokens);
+    NodeClass *root = parser.parse();
+    if (!root)
+    {
+        ui->outputTextfield->setPlainText("Unable to parse XML for mutual analysis.");
+        return;
+    }
+
+    vector<UserNode *> users;
+    if (root->getTag() == "users")
+    {
+        for (NodeClass *userNode : root->getChildren())
+        {
+            if (userNode->getTag() != "user")
+                continue;
+            int userId = 0;
+            string userName = "";
+            vector<int> followers;
+            vector<Post> posts;
+            for (NodeClass *child : userNode->getChildren())
+            {
+                string tag = child->getTag();
+                if (tag == "id")
+                    userId = std::stoi(guiTrim(child->getText()));
+                else if (tag == "name")
+                    userName = guiTrim(child->getText());
+                else if (tag == "followers")
+                {
+                    for (NodeClass *fNode : child->getChildren())
+                    {
+                        if (fNode->getTag() == "follower")
+                        {
+                            for (NodeClass *fc : fNode->getChildren())
+                                if (fc->getTag() == "id")
+                                    followers.push_back(std::stoi(guiTrim(fc->getText())));
+                        }
+                    }
+                }
+                else if (tag == "posts")
+                {
+                    for (NodeClass *pNode : child->getChildren())
+                        if (pNode->getTag() == "post")
+                        {
+                            Post post;
+                            post.id = posts.size();
+                            for (NodeClass *pc : pNode->getChildren())
+                            {
+                                if (pc->getTag() == "body")
+                                    post.body = guiTrim(pc->getText());
+                                else if (pc->getTag() == "topics")
+                                {
+                                    for (NodeClass *tNode : pc->getChildren())
+                                        if (tNode->getTag() == "topic")
+                                            post.topics.push_back(guiTrim(tNode->getText()));
+                                }
+                            }
+                            posts.push_back(post);
+                        }
+                }
+            }
+            UserNode *user = new UserNode(userId, userName);
+            user->setFollowers(followers);
+            user->setPosts(posts);
+            users.push_back(user);
+        }
+    }
+
+    if (users.empty())
+    {
+        ui->outputTextfield->setPlainText("No users found in XML. Cannot perform mutual analysis.");
+        parser.deleteTree(root);
+        return;
+    }
+
+    Graph graph(users);
+    graph.buildFromUserFollowing();
+    NetworkAnalysis analyzer(&graph);
+
+    std::string idsStr = ui->searchTextField->text().toStdString();
+    std::vector<int> ids;
+    std::stringstream ss(idsStr);
+    std::string item;
+    while (std::getline(ss, item, ','))
+    {
+        try
+        {
+            ids.push_back(std::stoi(item));
+        }
+        catch (...)
+        {
+        }
+    }
+
+    string output;
+    if (ids.size() < 2)
+    {
+        output = "Error: Need at least two IDs to find mutual followers.";
+    }
+    else
+    {
+        std::vector<UserNode *> mutuals = analyzer.findMutualFollowersForNUserIds(ids);
+        output = "Mutual Followers for IDs (" + idsStr + "):\n";
+        if (mutuals.empty())
+            output += "  No mutual followers found.\n";
+        else
+            for (const auto &u : mutuals)
+                output += "  - " + u->getName() + " (ID: " + std::to_string(u->getId()) + ")\n";
+    }
+
+    ui->outputTextfield->setPlainText(QString::fromUtf8(output.c_str()));
+
+    parser.deleteTree(root);
+    for (UserNode *u : users)
+        delete u;
+}
+
+void MainWindow::onClearOutput()
+{
+    ui->outputTextfield->clear();
 }

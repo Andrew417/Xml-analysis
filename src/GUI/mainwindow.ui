@@ -176,9 +176,9 @@
    <widget class="QComboBox" name="comboBox">
     <property name="geometry">
      <rect>
-      <x>180</x>
+      <x>150</x>
       <y>20</y>
-      <width>111</width>
+      <width>121</width>
       <height>31</height>
      </rect>
     </property>
@@ -192,16 +192,11 @@
       <string>Most Active</string>
      </property>
     </item>
-    <item>
-     <property name="text">
-      <string>Mutual</string>
-     </property>
-    </item>
    </widget>
    <widget class="QPushButton" name="SuggestFollowersBtn">
     <property name="geometry">
      <rect>
-      <x>300</x>
+      <x>280</x>
       <y>20</y>
       <width>151</width>
       <height>31</height>
@@ -270,10 +265,10 @@
      <string>Search</string>
     </property>
    </widget>
-   <widget class="QPushButton" name="pushButton_10">
+   <widget class="QPushButton" name="VisualizeBtn">
     <property name="geometry">
      <rect>
-      <x>460</x>
+      <x>440</x>
       <y>20</y>
       <width>131</width>
       <height>31</height>
@@ -337,14 +332,53 @@
    <widget class="QPushButton" name="GraphBtn">
     <property name="geometry">
      <rect>
-      <x>60</x>
+      <x>20</x>
+      <y>20</y>
+      <width>121</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Graph</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="MutualBtn">
+    <property name="geometry">
+     <rect>
+      <x>580</x>
       <y>20</y>
       <width>101</width>
       <height>31</height>
      </rect>
     </property>
     <property name="text">
-     <string>Graph</string>
+     <string>Mutual </string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="ClearBtn">
+    <property name="geometry">
+     <rect>
+      <x>400</x>
+      <y>640</y>
+      <width>91</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Clear</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="VerifyBtn">
+    <property name="geometry">
+     <rect>
+      <x>110</x>
+      <y>640</y>
+      <width>91</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Verify</string>
     </property>
    </widget>
   </widget>
