@@ -65,6 +65,7 @@ CMakeLists.txt.user*
 *.Debug
 *.Release
 
+
 # Python byte code
 *.pyc
 
@@ -80,3 +81,6 @@ CMakeLists.txt.user*
 .rcc/
 .uic/
 /build*/
+.vscode/launch.json
+
+*.json

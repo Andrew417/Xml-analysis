@@ -1,0 +1,1 @@
+<company><employee id="101"><name>John Doe</name><department>IT</department><projects><project status="active">Web App</project><project status="completed">Mobile App</project></projects></employee></company>

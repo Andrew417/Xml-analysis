@@ -3,16 +3,14 @@
 #include <sstream>
 #include <iostream>
 
-std::string readXmlFile()
+std::string readXmlFile(const std::string &filePath)
 {
     // File path
-    std::string filePath = "resources/data/input_sample.xml";
 
     // Try different paths for different IDEs
     std::string paths[] = {
         filePath,               // VS Code
         "../../../" + filePath, // Qt Creator
-        "../../" + filePath     // Other
     };
 
     for (const auto &path : paths)
@@ -24,6 +22,8 @@ std::string readXmlFile()
             std::stringstream buffer;
             buffer << file.rdbuf();
             file.close();
+            std::cout << "Successfully read XML file.\n";
+
             return buffer.str();
         }
     }

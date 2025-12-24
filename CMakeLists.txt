@@ -28,6 +28,8 @@ set(CORE_SOURCES
     src/core/level1/verify.cpp
     src/core/level1/xml_reader.cpp
     src/core/level1/xml_to_json.cpp
+    src/core/level1/fix.cpp
+    src/core/level1/fix.h
     src/core/level1/compression.h
     src/core/level1/format.h
     src/core/level1/minify.h
@@ -40,12 +42,20 @@ set(CORE_SOURCES
     src/core/level2/post_search.cpp
     src/core/level2/graph.h
     src/core/level2/network_analysis.h
-    src/core/level2/post_search.h
+    src/core/level2/UserNode.hpp
+    src/core/level2/UserNode.cpp
+    src/core/level2/xml_extractor.hpp
+    src/core/level2/xml_extractor.cpp
+
+
+    test/TokenizerTest/test_tokenizer.cpp
+    test/test_tree.cpp
+    test/test_tree.h
 )
 
 # Console application sources
 set(CONSOLE_SOURCES
-    src/console/main.cpp
+    src/console/main_console.cpp
     src/console/CLI.cpp
     src/console/CLI.h
 )
@@ -66,8 +76,8 @@ add_library(XmlCore STATIC ${CORE_SOURCES})
 # ============================================
 # CONSOLE APPLICATION (No Qt needed)
 # ============================================
-add_executable(Xml-analysis-CLI ${CONSOLE_SOURCES})
-target_link_libraries(Xml-analysis-CLI PRIVATE XmlCore)
+add_executable(xml_editor ${CONSOLE_SOURCES})
+target_link_libraries(xml_editor PRIVATE XmlCore)
 
 # ============================================
 # ENGINE TEST (No Qt needed)
