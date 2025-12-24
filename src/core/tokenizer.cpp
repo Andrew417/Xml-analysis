@@ -25,9 +25,9 @@ string getTokenTypeName(TokenType type)
     case TagName:
         return "TagName";
     case AttributeName:
-        return "AttributeName";
+        return "AttributeName"; // Not used
     case AttributeValue:
-        return "AttributeValue";
+        return "AttributeValue"; // Not used
     case Text:
         return "Text";
     case EndOfFile:
@@ -121,7 +121,6 @@ void Tokenizer::print()
         t.print();
 }
 // Tokenize current input File
-// Returns a vector of tokens
 void Tokenizer::tokenize()
 {
     State currentState = State_Default;
@@ -230,6 +229,7 @@ void Tokenizer::tokenize()
     insertToken(EndOfFile); // Insert end of file token
 }
 // Output Tokens stored in a vector of class Token
+// Returns a vector of tokens
 vector<Token> Tokenizer::getOutputVector()
 {
     tokenize();
