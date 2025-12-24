@@ -19,7 +19,6 @@ public:
     //=== Constructors ===
     Graph(int maxVertices);                   // Constructor which takes maxVertices
     Graph(std::vector<UserNode *> &myVector); // Constructs a graph from a tree
-    //~Graph(); // Deconstructor
 
     // === Methods ===
     void makeEmpty();     // Empty the graph

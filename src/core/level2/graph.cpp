@@ -43,22 +43,6 @@ Graph::Graph(vector<UserNode *> &myVector)
 
     buildFromUserFollowing();
 }
-
-// Deconstructor
-/*
-Graph::~Graph()
-{
-    makeEmpty();
-    // Note: We don't delete UserNode objects here as they might be owned elsewhere
-    delete[] marks;
-
-    for (int i = 0; i < maxVertices; i++) {
-        delete[] adjacencyMatrix[i];
-    }
-    delete[] adjacencyMatrix;
-
-}
-    */
 //========================================================
 
 // === Methods ===
