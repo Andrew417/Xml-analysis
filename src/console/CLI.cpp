@@ -222,11 +222,6 @@ CLIManager::CLIManager()
             return ok ? 0 : 1;
         }
 
-        if (isValid)
-            cout << "XML is valid.\n";
-        else
-            cout << "XML has errors.\n";
-
         // save og content to output if ok
         if (!output.empty())
             writeFile(output, content);

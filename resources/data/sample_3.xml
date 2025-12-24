@@ -1,0 +1,92 @@
+<users>
+    <user>
+        <id>1</id>
+        <name>Ahmed Ali</name>
+        <posts>
+            <post>
+                <body>Renewable energy is the future of sustainable development.</body>
+                <topics>
+                    <topic>energy</topic>
+                    <topic>environment</topic>
+                </topics>
+            </post>
+            <post>
+                <body>Solar power can reduce electricity costs significantly.</body>
+                <topics>
+                    <topic>solar</topic>
+                    <topic>energy</topic>
+                </topics>
+            </post>
+        </posts>
+        <followers>
+            <follower>
+                <id>2</id>
+            </follower>
+            <follower>
+                <id>3</id>
+            </follower>
+            <follower>
+                <id>4</id>
+            </follower>
+        </followers>
+    </user>
+    <user>
+        <id>2</id>
+        <name>Yasser Ahmed</name>
+        <posts>
+            <post>
+                <body>Education is the most powerful weapon to change the world.</body>
+                <topics>
+                    <topic>education</topic>
+                </topics>
+            </post>
+        </posts>
+        <followers>
+            <follower>
+                <id>1</id>
+            </follower>
+            <follower>
+                <id>3</id>
+            </follower>
+        </followers>
+    </user>
+    <user>
+        <id>3</id>
+        <name>Mohamed Sherif</name>
+        <posts>
+            <post>
+                <body>Football analytics is changing modern sports strategies.</body>
+                <topics>
+                    <topic>sports</topic>
+                    <topic>analytics</topic>
+                </topics>
+            </post>
+        </posts>
+        <followers>
+            <follower>
+                <id>1</id>
+            </follower>
+        </followers>
+    </user>
+    <user>
+        <id>4</id>
+        <name>Omar Hassan</name>
+        <posts>
+            <post>
+                <body>Machine learning is transforming data analysis workflows.</body>
+                <topics>
+                    <topic>technology</topic>
+                    <topic>ai</topic>
+                </topics>
+            </post>
+        </posts>
+        <followers>
+            <follower>
+                <id>1</id>
+            </follower>
+            <follower>
+                <id>2</id>
+            </follower>
+        </followers>
+    </user>
+</users>

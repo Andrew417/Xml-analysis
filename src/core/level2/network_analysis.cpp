@@ -232,19 +232,25 @@ std::vector<UserNode *> NetworkAnalysis::suggestUsersToFollow(UserNode *user) co
         return suggestions;
     }
 
-    // Suggest followers-of-followers: start from users who follow 'user'
-    std::vector<UserNode *> followersOfUser = getFollowers(user);
+    // Correct approach: suggestions = followers-of-my-following
+    // i.e., for each user I follow, take their followers, then
+    // exclude myself and anyone I already follow.
 
-    // Build exclusion set: only exclude the user themself
+    // Get users this user follows (outgoing edges)
+    std::vector<UserNode *> following = getFollowing(user);
+
+    // Build exclusion set: exclude self and already-followed users
     std::unordered_set<int> excludeIds;
     excludeIds.insert(user->getId());
+    for (UserNode *f : following)
+        excludeIds.insert(f->getId());
 
     // Collect suggested IDs (ensure uniqueness)
     std::unordered_set<int> suggestedIds;
-    for (UserNode *follower : followersOfUser)
+    for (UserNode *followedUser : following)
     {
-        std::vector<UserNode *> followersOfFollower = getFollowers(follower);
-        for (UserNode *candidate : followersOfFollower)
+        std::vector<UserNode *> followersOfFollowed = getFollowers(followedUser);
+        for (UserNode *candidate : followersOfFollowed)
         {
             int cid = candidate->getId();
             if (excludeIds.find(cid) == excludeIds.end())
