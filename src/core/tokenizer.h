@@ -47,8 +47,6 @@ public:
         this->lineNumber = lineNumber;
     }
 
-    // Insert deconstructor & copy constructor
-
     // === Methods ===
 
     void setTokenType(TokenType type);
@@ -58,7 +56,6 @@ public:
     string getTypeName() const;
     string getValue() const;
     int getLineNumber() const;
-
     void print();
 };
 
@@ -73,7 +70,6 @@ private:
 
     void insertToken(TokenType type);
     bool isAllWhitespace();
-
     void tokenize();
 
 public:
@@ -84,10 +80,7 @@ public:
         // cout << "Tokenization complete." << endl;
     }
 
-    // Insert deconstructor & copy constructor
-
     vector<Token> getOutputVector();
-
     void print();
 };
 
